@@ -1,7 +1,11 @@
 # Showra
 [Open the studio](https://jaymin2969.github.io/showra-web/) · [Report a problem](https://github.com/Jaymin2969/showra-web/issues/new)
 
-Play the examples or use your own photos to make a short video. The web editor processes files on your device. MP4 export requires browser codec support. The AI presenter sample was generated on an Apple silicon Mac. The hosted website does not run inference.
+Play the examples or use your own photos to make a short video. The web editor processes files on your device. MP4 export requires browser codec support. [Create a talking presenter](https://jaymin2969.github.io/showra-web/presenter.html) from a portrait of a consenting adult, a product image and a short English script. Inference runs on your device. The speaker appears above the original product image. Only the separate Mac demo shows generated hand motion.
+
+Allow about 300 MB for the first load and several minutes for rendering. Use a recent browser with WebAssembly SIMD, WebGL 2 and WebCodecs. Performance and memory vary by device. GitHub Pages serves the website and models, while pinned runtime libraries load from jsDelivr. The tool has no server-side upload or render service.
+
+[Model credits and license notices](actor/SOURCES.md) · [Speech and dictionary licenses](speech/README.md)
 
 The clips are illustrative concepts. AI-generated product details can differ from the reference. No brand endorsement is implied.
 

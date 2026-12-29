@@ -1,6 +1,6 @@
 const $=selector=>document.querySelector(selector)
 const samples=[
- ['AI presenter','presenter','0:05','Generated on a Mac · Product details may vary'],
+ ['AI presenter','presenter','0:05','Mac demo · Hand motion requires local models'],
  ['Crimson sneaker','crimson','0:15','Photo reel · Independent concept'],
  ['Lagoon mug','lagoon','0:15','3D product reel · AI lifestyle shot']
 ]
@@ -38,7 +38,7 @@ function play(i=current){
 }
 $('.bigplay').onclick=()=>play()
 $('.watch').onclick=()=>play()
-$('[data-demo]').onclick=()=>play(0)
+
 document.querySelectorAll('.poster').forEach((el,k)=>el.onclick=()=>k===current?play():select(k))
 document.querySelectorAll('.prev,.next').forEach(b=>b.onclick=()=>select(current+(b.classList.contains('next')?1:-1)))
 $('.close').onclick=()=>dialog.close()
