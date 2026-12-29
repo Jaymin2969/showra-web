@@ -6,6 +6,8 @@ const samples=[
 ]
 let current=0,startX=0
 const dialog=$('dialog'),video=$('video'),stack=$('.stack')
+const picks=document.querySelectorAll('.picks button')
+picks.forEach((button,i)=>button.onclick=()=>select(i))
 function select(i){
  current=(i+samples.length)%samples.length
  const [title,file,duration,note]=samples[current]
@@ -14,6 +16,8 @@ function select(i){
   el.className='poster '+slot
   el.setAttribute('aria-label',(slot==='center'?'Play ':'Select ')+samples[k][0])
  })
+ $('.showcase').dataset.reel=current
+ picks.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current)))
  $('#title').textContent=title
  $('#mac').hidden=current!==0
  $('#time').textContent=duration
@@ -123,3 +127,39 @@ motion.addEventListener('change',()=>{
  document.getAnimations().filter(a=>a.id==='headline-in').forEach(a=>a.cancel())
 })
 queueArt()
+
+$('#playStory').onclick=()=>play(2)
+const compare=$('#compare')
+function showSplit(value){
+ compare.value=value
+ $('.reveal').style.setProperty('--split',compare.value+'%')
+ compare.setAttribute('aria-valuetext',compare.value+'% AI lifestyle, '+(100-compare.value)+'% 3D render')
+}
+let introFrame,handled=false
+function takeControl(){
+ handled=true
+ cancelAnimationFrame(introFrame)
+}
+for(const event of ['pointerdown','keydown','focus'])compare.addEventListener(event,takeControl)
+compare.oninput=()=>{takeControl();showSplit(compare.value)}
+document.querySelectorAll('[data-split]').forEach(btn=>btn.onclick=()=>{
+ takeControl()
+ showSplit(btn.dataset.split)
+})
+showSplit(compare.value)
+if(motion.matches && 'IntersectionObserver' in window){
+ const preview=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  preview.disconnect()
+  if(handled||!motion.matches)return
+  const start=performance.now(),initial=Number(compare.value)
+  function sweep(now){
+   if(handled)return
+   const t=motion.matches?Math.min(1,Math.max(0,now-start)/1400):1
+   showSplit(Math.round(initial-25*Math.sin(Math.PI*t)**2))
+   if(t<1)introFrame=requestAnimationFrame(sweep)
+  }
+  introFrame=requestAnimationFrame(sweep)
+ },{threshold:.42})
+ preview.observe($('.reveal'))
+}

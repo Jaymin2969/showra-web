@@ -16,7 +16,7 @@
 <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m12 0h4M2 15h4m12 0h4M6 12h12"/></symbol>
 </defs></svg>
 <header class="wrap"><a href="./" aria-label="Showra home"><img src="showra.svg" alt="Showra" width="143" height="35"></a>
-<nav id="nav"><a href="#tools">Studio tools</a><a href="#process">How it works</a><a href="#faq">FAQ</a></nav>
+<nav id="nav"><a href="#tools">Studio tools</a><a href="#story">Featured film</a><a href="#process">How it works</a><a href="#faq">FAQ</a></nav>
 <a class="cta small" href="studio.html">Open studio <svg><use href="#up"/></svg></a>
 <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button></header>
 <main>
@@ -28,16 +28,19 @@
 <div class="actions"><a class="cta" href="presenter.html">Create AI presenter <svg><use href="#arrow"/></svg></a>
 <button class="watch"><svg><use href="#play"/></svg>Watch demo</button></div>
 </div>
-<div class="showcase" aria-label="Example films" role="region" aria-roledescription="carousel">
+<div class="showcase" data-reel="0" aria-label="Example films" role="region" aria-roledescription="carousel">
+<div class="slate" aria-hidden="true"><span>Selected films</span><span class="count"><span id="num">01</span><span class="track"></span>03</span></div>
 <div class="stack">
 <button class="poster center" data-film="0" aria-label="Play AI presenter example"><img src="media/presenter.jpg" alt="AI presenter wearing black headphones" fetchpriority="high"></button>
 <button class="poster right" data-film="1" aria-label="Select Crimson sneaker reel"><img src="media/sneaker.jpg" alt="Red sneaker on red"></button>
 <button class="poster left" data-film="2" aria-label="Select Lagoon ceramic mug"><img src="media/lagoon.jpg" alt="Sea-green ceramic mug"></button>
 <button class="bigplay" aria-label="Play selected example"><svg><use href="#play"/></svg></button>
-<span id="mac">Mac motion demo</span><div class="overlay"><span id="title">AI presenter</span><span id="time">0:05</span></div>
+<span id="mac">Mac motion demo</span><div class="overlay"><span id="title" aria-live="polite">AI presenter</span><span id="time">0:05</span></div>
 </div>
 <div class="controls"><button class="prev" aria-label="Previous example"><svg><use href="#arrow"/></svg></button>
-<span class="count" aria-live="polite"><span id="num">01</span><span class="track"></span>03</span>
+<div class="picks" role="group" aria-label="Choose a film">
+<button aria-pressed="true">Presenter</button><button aria-pressed="false">Crimson</button><button aria-pressed="false">Lagoon</button>
+</div>
 <button class="next" aria-label="Next example"><svg><use href="#arrow"/></svg></button></div>
 </div>
 </section>
@@ -46,6 +49,30 @@
 <a href="studio.html#photos"><div class="art photo"><img src="media/headphones.jpg" alt="Black headphones on yellow"></div><h3>Photo reel <svg><use href="#up"/></svg></h3><p>Arrange product photos, write captions and add a voice track.</p></a>
 <a href="studio.html"><div class="art model"><img src="media/lagoon.jpg" alt="3D mug preview"><svg viewBox="0 0 260 60" aria-hidden="true"><path d="M226 9C305 42 210 53 135 53S-37 42 34 9M24 8l11 1-6 10"/></svg></div><h3>3D turntable <svg><use href="#up"/></svg></h3><p>Spin the sample or open a GLB file and set your camera angle.</p></a>
 <a href="presenter.html"><div class="art person"><img src="media/lifestyle.jpg" alt="AI model with the sample mug"><span>Browser beta</span></div><h3>AI presenter <svg><use href="#up"/></svg></h3><p>Animate a portrait with your script and show the original product photo alongside it.</p></a>
+</div>
+</section>
+<section id="story" aria-labelledby="storyTitle">
+<div class="wrap story-grid">
+<div class="story-copy">
+<div class="label"><svg aria-hidden="true" viewBox="0 0 44 44"><path d="M9 31C-5 17 23 16 11 5M21 35C5 18 35 17 22 2M33 30C22 20 43 16 34 9M3 40Q22 43 41 40"/></svg>Featured film &nbsp; / &nbsp; Lagoon</div>
+<h2 id="storyTitle"><span>One mug.</span><br><em>Two scenes.</em></h2>
+<p>Compare the 3D render with an AI lifestyle concept, then watch both scenes in the film. The glaze and shape can vary in the AI image.</p>
+</div>
+<figure>
+<div class="reveal">
+<img src="media/lagoon.jpg" alt="3D render of the speckled Lagoon mug against a sand backdrop">
+<img class="scene" src="media/lifestyle.jpg" alt="AI concept of a woman holding a green mug in warm window light">
+<div class="rail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg></div>
+<input type="range" id="compare" min="0" max="100" value="56" aria-label="Compare the AI lifestyle concept with the 3D render" aria-describedby="compareHint">
+</div>
+<figcaption><button data-split="100" aria-label="Show full AI lifestyle concept">AI lifestyle</button><span id="compareHint">Drag to compare</span><button data-split="0" aria-label="Show full 3D render">3D render</button></figcaption>
+</figure>
+<div class="story-actions">
+<button id="playStory" class="cta"><svg aria-hidden="true"><use href="#play"/></svg>Play film · 15s</button>
+<a href="studio.html">Open 3D editor <svg aria-hidden="true"><use href="#up"/></svg></a>
+<p>Try the mug for free or load your own GLB model.</p>
+<a class="story-photo" href="studio.html#photos">Make a free photo reel <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
 </div>
 </section>
 <section id="process"><div class="wrap split"><div><div class="label">How it works</div><h2><span>Make</span> <span>your</span> <span>first</span> <em>reel.</em></h2><a href="studio.html#photos" class="cta">Try the editor <svg><use href="#arrow"/></svg></a></div>
