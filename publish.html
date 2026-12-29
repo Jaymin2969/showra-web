@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.facebook.com; media-src blob:; connect-src 'self' https://graph.facebook.com https://rupload.facebook.com https://www.facebook.com https://connect.facebook.net; script-src 'self' https://connect.facebook.net; frame-src https://www.facebook.com https://staticxx.facebook.com; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Showra Publish · Prepare your product posts</title>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css"><link rel="stylesheet" href="social.css">
 <script type="module" src="publish.js"></script></head>
 <body>
 <header class="wrap"><a href="./"><img src="showra.svg" width="140" alt="Showra home"></a><a href="./#tools">← Studio tools</a></header>
 <main class="wrap">
 <div class="kicker">Seller studio</div><h1>Showra <em>Publish</em></h1>
 <p class="lead">Prepare posts and listings on your device. You choose where to share the finished files.</p>
+<a class="social-jump" href="#social">Instagram &amp; Facebook sharing ↓</a>
 <div class="workspace">
 <aside>
 <div class="mat">
@@ -43,12 +44,72 @@
 <section id="results" hidden>
 <div class="kicker">Review before sharing</div>
 <h2 tabindex="-1" id="review">Your drafts</h2>
-<p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Changes stay in this tab.</p>
+<p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Edits stay in this tab until you share or upload.</p>
 <div id="drafts"></div>
 <div class="actions"><button class="cta" id="kit">Download kit ↓</button><button class="text" id="remind">Set a reminder</button></div>
 <div id="schedule" hidden><label>Review time on this device<input type="datetime-local" id="when"></label><button id="calendar">Save calendar reminder ↓</button><p>Import the file into your calendar. This won't publish anything.</p></div>
 <p id="report" role="status"></p>
 </section>
+<section id="social" aria-labelledby="socialTitle">
+<div class="kicker">Social publishing</div>
+<div class="row">
+<h2 id="socialTitle">Instagram &amp; Facebook</h2>
+<button class="cta" id="connect" hidden>Connect with Meta ↗</button>
+<button class="text" id="disconnect" hidden>Disconnect</button>
+</div>
+<p role="status" id="socialStatus">Direct posting is awaiting activation. Prepare drafts here and use Meta Business Suite to share them.</p>
+<p id="connectionNote" hidden>Connect a Facebook Page to see linked Instagram professional accounts. Reconnect after reloading. Connecting alone never sends a post.</p>
+<div id="connected" hidden>
+<div class="social-grid">
+<div>
+<h3>Choose destinations</h3>
+<label>Facebook Page<select id="pageId"></select></label>
+<p id="draftHint"></p>
+<p>Direct posts require a portrait MP4 lasting 3–60 seconds. Captions can contain up to 2,200 characters each.</p>
+<fieldset id="targets">
+<legend>Post to</legend>
+<label><input type="checkbox" id="postInstagram"><span id="igName">Instagram</span></label>
+<label><input type="checkbox" id="postFacebook"><span id="fbName">Facebook</span></label>
+</fieldset>
+<label class="ai-label"><input type="checkbox" id="aiGenerated">Disclose AI-generated media to Facebook</label>
+<p>Review Meta’s disclosure requirements, including for synthetic voices and presenters. Check Instagram labels separately.</p>
+</div>
+<div>
+<h3>Delivery</h3>
+<label>When to send<select id="timing"><option value="now">Post now</option><option value="later">Schedule on Facebook</option></select></label>
+<label id="dateLabel" hidden>Local date and time<input type="datetime-local" id="postAt" aria-describedby="zone"></label>
+<p id="zone"></p>
+<p>Your video goes directly to Meta after you confirm. To schedule Instagram posts, use Business Suite below.</p>
+<button class="cta" id="reviewPost">Review post →</button>
+</div>
+</div>
+<p id="postStatus" role="status"></p>
+<ul id="deliveries" aria-label="Submission results" aria-live="polite"></ul>
+</div>
+<div class="manual">
+<h3>Post with Meta Business Suite</h3>
+<p>Connect in Business Suite to post or schedule on Instagram and Facebook. A Showra calendar reminder only reminds you to review your draft.</p>
+<ol>
+<li><b>Download your file.</b> <a href="#file">Choose your video or photo</a> first.<br><a id="manualDownload" class="social-jump" hidden>Download original ↓</a></li>
+<li><b>Copy a caption.</b> Select Instagram or Facebook above, <a href="#build">preview the drafts</a> and edit the text before copying.<div class="line"><button id="copyInstagram" class="text" hidden>Copy Instagram</button><button id="copyFacebook" class="text" hidden>Copy Facebook</button></div><span id="copyStatus" role="status"></span></li>
+<li><b>Create a post.</b> Choose your accounts, attach the file, paste the matching caption and choose a time. Confirm Schedule in Business Suite and check Planner before closing.<br><a class="social-jump" href="https://business.facebook.com/latest/home" target="_blank" rel="noopener noreferrer">Open Meta Business Suite ↗</a></li>
+</ol>
+</div>
+<div class="line">
+<a href="privacy.html">Privacy &amp; data deletion</a>
+<a href="https://github.com/Jaymin2969/showra-web/blob/main/META-SETUP.md" target="_blank" rel="noopener noreferrer">Meta setup guide ↗</a>
+</div>
+</section>
+<dialog id="postReview" aria-labelledby="confirmTitle">
+<h2 id="confirmTitle">Review your post</h2>
+<p id="finalFile"></p>
+<video controls muted playsinline id="finalMedia" aria-label="Video selected for upload"></video>
+<div id="finalText"></div>
+<p id="finalTime"></p>
+<p>Confirming sends this video and the captions above directly to Meta. Only confirm if you have permission to publish them.</p>
+<p role="alert" id="reviewError"></p>
+<div class="row"><button class="text" id="editPost" autofocus>Back to editing</button><button class="cta" id="confirmPost">Confirm and send</button></div>
+</dialog>
 </main>
 <footer class="wrap"><a href="./">← Home</a><a href="presenter.html">AI presenter ↗</a></footer>
 </body></html>

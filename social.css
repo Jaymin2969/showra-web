@@ -1,0 +1,44 @@
+.social-jump{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:5px;color:var(--pine);font-size:14px;font-weight:600}
+#social{border-top:1px solid var(--line);margin-top:46px;padding-top:38px;scroll-margin:18px}
+#social h2,#postReview h2{margin:10px 0}
+#social h3,#postReview h3{margin:0 0 8px;font-size:20px}
+#social p,#postReview p{margin:8px 0;font-size:15px}
+#connectionNote,#copyStatus{font-size:14px}
+#social :is(input,select){max-width:100%}
+.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,56px);margin-top:26px}
+.social-grid>*{min-width:0}
+#reviewPost{margin-top:12px}
+#targets{margin:16px 0}
+#targets legend{font:600 14px DM,sans-serif;letter-spacing:normal}
+#targets label,.ai-label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;cursor:pointer;overflow-wrap:anywhere}
+#targets label:has(:disabled),.ai-label:has(:disabled){color:var(--muted);cursor:default}
+.manual{margin:24px 0 8px;border-radius:22px;background:var(--foam);padding:clamp(18px,3vw,32px)}
+.manual ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:24px}
+.manual li{padding:0;font-size:15px;color:var(--muted)}
+.manual li+li{border:0}
+.manual li:before{display:block;position:static;width:32px;height:32px;text-align:center;line-height:30px;background:var(--pine);color:var(--paper);border:0;margin-bottom:12px}
+.manual b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
+#deliveries{list-style:none;padding:0}
+#deliveries li{padding:14px 0;overflow-wrap:anywhere}
+#deliveries li:before{content:none}
+#postReview{width:min(94vw,580px);max-height:92dvh;padding:clamp(18px,4vw,34px);background:var(--paper);color:var(--ink);overflow:auto}
+#postReview video{position:static;height:clamp(160px,31svh,320px);border-radius:14px;background:var(--ink);margin:12px 0}
+#finalText p{background:var(--foam);border-radius:12px;padding:12px;white-space:pre-wrap}
+#finalText h3{display:block;overflow-wrap:anywhere}
+#postReview #finalTime{color:var(--pine);font-weight:650}
+#reviewError{color:var(--focus)}
+#postReview .row{margin-top:16px}
+#social :disabled{cursor:default}
+.policy{max-width:760px!important}
+.policy h1{font-size:clamp(50px,7vw,82px)}
+.policy h2{margin:32px 0 12px}
+.policy p{margin:12px 0}
+.policy a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .manual ol,.social-grid{grid-template-columns:minmax(0,1fr)}
+ .manual li{padding-left:43px}
+ .manual li:before{position:absolute;top:0}
+ #postReview .row{gap:6px}
+ #postReview .cta{width:100%}
+ #social .line{gap:0 16px}
+}

@@ -1,3 +1,4 @@
+import {socialTools} from './social.js'
 import {zip} from './kit.js'
 const $=id=>document.getElementById(id)
 const channels={
@@ -45,10 +46,18 @@ function create(id,f){
  if(id==='whatsapp')return [['Message',join(post(f.name,f.feature),msg)]]
  return [['Listing title',f.name],['Description',post(f.feature?details+'\n'+f.feature:f.name)]]
 }
+// Only expose drafts that have been previewed against the current project.
+const social=socialTools(()=>({
+ file:ready&&!sample?asset:null, url,rev,
+ drafts:$('results').hidden?{}:Object.fromEntries(
+  [...$('drafts').children].filter(card=>['instagram','facebook'].includes(card.dataset.channel))
+   .map(card=>[card.dataset.channel,card.querySelector('textarea').value]))
+}))
 function invalidate(){
  rev++
  $('changes').textContent=$('results').hidden?'':'Preview again to update the kit. Your edited text is preserved.'
  $('results').hidden=true
+ social.changed()
  $('report').textContent=''
 }
 $('setup').addEventListener('input',invalidate)
@@ -68,6 +77,7 @@ function clearMedia(){
  $('cover').checked=false
  $('save').removeAttribute('href')
  $('notice').textContent=''
+ social.changed()
 }
 function choose(file){
  if(sample){
@@ -89,6 +99,7 @@ function choose(file){
   const w=el.videoWidth||el.naturalWidth,h=el.videoHeight||el.naturalHeight
   if(!w||!h){el.onerror();return}
   ready=true
+  social.changed()
   $('size').textContent=w+' × '+h
   $('posters').hidden=$('mediaActions').hidden=false
   $('coverHint').hidden=!film
@@ -150,8 +161,8 @@ function render(){
    const row=node('div');row.className='row'
    const copy=node('button','Copy text'),revert=node('button','Use latest details')
    revert.hidden=!drafts.has(key)
-   box.oninput=()=>{rev++;drafts.set(key,box.value);revert.hidden=false;copy.textContent='Copy text'}
-   revert.onclick=()=>{rev++;box.value=generated;drafts.delete(key);revert.hidden=true;copy.textContent='Copy text'}
+   box.oninput=()=>{rev++;drafts.set(key,box.value);revert.hidden=false;copy.textContent='Copy text';social.edited()}
+   revert.onclick=()=>{rev++;box.value=generated;drafts.delete(key);revert.hidden=true;copy.textContent='Copy text';social.edited()}
    copy.onclick=async()=>{
     try{await navigator.clipboard.writeText(box.value);copy.textContent='Copied'}
     catch{box.focus();box.select();copy.textContent='Text selected · copy manually'}
@@ -163,6 +174,7 @@ function render(){
  }
  $('changes').textContent=''
  $('results').hidden=false
+ social.changed()
  $('review').focus({preventScroll:true});$('review').scrollIntoView({block:'start'})
 }
 $('setup').onsubmit=e=>{
