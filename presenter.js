@@ -1,4 +1,5 @@
 import {speak} from './speech/index.js'
+import {openClip,introAudio,renderDemo} from './demo.js'
 const $=s=>document.querySelector(s)
 const form=$('form'), fields=$('fieldset'), status=$('#status'), progress=$('progress'), video=$('video')
 const photos={}, defaults={portrait:'media/presenter.jpg',product:'media/headphones.jpg'}
@@ -6,6 +7,101 @@ const preview=k=>$(k==='portrait'?'#facePreview':'#itemPreview')
 let engine, runtime, supported=false, busy=false
 const generation={product:0,portrait:0}
 const message=(text,error=false)=>{status.textContent=text; status.classList.toggle('error',error)}
+let demo=location.hash==='#demo',clip,clipVersion=0,loadingClip=false,portraitSupport=''
+const intro=()=>demo&&$('#demoIntro').checked
+const original={description:$('#description').textContent,consent:$('#consent').textContent}
+function stopClip(){
+ clip?.player.pause()
+ $('#playClip').textContent='Play muted clip'
+}
+function discardClip(){
+ stopClip()
+ clip?.close()
+ clip=null
+ loadingClip=false
+ $('#clipField').removeAttribute('data-ready')
+ $('#clipAction').textContent='Choose video'
+ $('#clipState').textContent=''
+ $('#clipState').className=''
+}
+function scriptCount(){
+ const field=$('#script')
+ $('#count').textContent=field.value.length+' / '+field.maxLength
+ $('#count').classList.toggle('error',field.value.length>field.maxLength)
+}
+function setMode(active){
+ if(busy)return
+ demo=active
+ if((location.hash==='#demo')!==demo)history.replaceState(null,'',demo?'#demo':location.pathname+location.search)
+ stopClip()
+ clearMovie()
+ $('#photoMode').setAttribute('aria-pressed',String(!demo))
+ $('#demoMode').setAttribute('aria-pressed',String(demo))
+ $('#demoSetup').hidden=$('#clipField').hidden=!demo
+ $('#sample').hidden=demo
+ $('#portraitGuide').hidden=$('#portraitField').hidden=demo&&!intro()
+ $('#permission').checked=false
+ $('#script').maxLength=demo?180:80
+ $('#speechLimit').textContent=demo?'15s max':'8s max'
+ scriptCount()
+ if($('#script').value.length>$('#script').maxLength)message('Your script is saved here. Shorten it to 80 characters for a talking portrait.',true)
+ $('#description').textContent=demo?'Narrate your real clip, then finish with the full product photo. Hands and product use come from your video.':original.description
+ $('#assetTitle').textContent=demo?'01  Your files':'01  Your photos'
+ $('#consent').textContent=demo?'I have permission to use these files and publish this narration.'+(intro()?' The person agreed to be animated saying these words.':''):original.consent
+ $('#ready p').textContent=demo?'Check the cut and narration before sharing. Disclose the AI voice and any animated portrait.':'Check speech and facial details before sharing. Disclose the AI presenter.'
+ if(supported)$('#support').textContent=demo&&!intro()?'Files stay on this device. The voice downloads once (about 40 MB). Keep this tab open.':portraitSupport
+ $('#generate').disabled=demo&&loadingClip
+ updatePreview()
+}
+window.addEventListener('hashchange',()=>setMode(location.hash==='#demo'))
+$('#photoMode').onclick=()=>{if(demo)setMode(false)}
+$('#demoMode').onclick=()=>{if(!demo)setMode(true)}
+$('#demoIntro').onchange=()=>setMode(true)
+$('#playClip').onclick=async()=>{
+ if(!clip)return
+ if(!clip.player.paused)return stopClip()
+ try{
+  clip.player.muted=true
+  if(clip.player.ended)clip.player.currentTime=0
+  await clip.player.play()
+  $('#playClip').textContent='Pause clip'
+ }catch{message('Could not play this clip. Try an H.264 MP4.',true)}
+}
+$('#demoClip').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ const id=++clipVersion
+ clearMovie()
+ discardClip()
+ $('#permission').checked=false
+ loadingClip=true
+ $('#generate').disabled=true
+ $('#clipState').textContent='Checking your clip…'
+ updatePreview()
+ try{
+  const next=await openClip(file)
+  if(id!==clipVersion){next.close();return}
+  clip=next
+  clip.player.id='demoPreview'
+  clip.player.onended=stopClip
+  $('#demoSlot').append(clip.player)
+  $('#clipField').dataset.ready='true'
+  $('#clipAction').textContent='Replace video'
+  $('#clipState').textContent=file.name+' · '+clip.duration.toFixed(1)+'s · Muted'
+ }catch(e){
+  if(id!==clipVersion)return
+  $('#clipState').textContent=e.message
+  $('#clipState').className='error'
+  message(e.message,true)
+ }finally{
+  if(id===clipVersion){
+   loadingClip=false
+   $('#generate').disabled=false
+   updatePreview()
+  }
+ }
+}
 function clearMovie(){
  video.pause()
  if(video.hasAttribute('src')){
@@ -15,7 +111,8 @@ function clearMovie(){
  }
  video.hidden=$('#ready').hidden=true
  $('#save').removeAttribute('href')
- $('#mock').hidden=false
+ $('#mock').hidden=demo
+ $('#demoSlot').hidden=!demo
  $('aside').classList.remove('complete')
  message('')
 }
@@ -29,6 +126,10 @@ function updatePreview(){
   else caption='Both photos ready'
  }else if(product)caption='Add a model photo'
  else if(portrait)caption='Add a product photo'
+ $('#playClip').hidden=!demo||!clip
+ if(demo){
+  caption=loadingClip?'Checking clip…':!clip?'Add a demo clip':!product?'Add a product photo':intro()&&!portrait?'Add a model photo':product.sample?'Using example product':intro()&&portrait.sample?'Using example portrait':'Demo ready'
+ }
  $('#tag').textContent=caption
  // Once a user adds a photo, leave the other slot empty until chosen.
  for(const k in defaults)preview(k).classList.toggle('vacant',!!(product||portrait)&&!photos[k])
@@ -71,10 +172,12 @@ for(const k in defaults)$('#'+k).onchange=e=>{
 }
 $('#script').oninput=()=>{
  clearMovie()
- $('#count').textContent=$('#script').value.length+' / 80'
+ $('#permission').checked=false
+ scriptCount()
 }
 $('#sample').onclick=async()=>{
  fields.disabled=true
+ $('#modes').inert=true
  try{
   HTMLFormElement.prototype.reset.call(form)
   for(const k of Object.keys(defaults)){
@@ -86,13 +189,16 @@ $('#sample').onclick=async()=>{
   $('#script').oninput()
   message('Showra example selected. You may use these samples for this demo.')
  }catch{message('Could not load the example. Try your own photos.',true)}
- finally{fields.disabled=false}
+ finally{fields.disabled=false;$('#modes').inert=false}
 }
 form.onreset=()=>{
  if(busy)return
- clearMovie()
+ clipVersion++
+ discardClip()
+ $('#demoIntro').checked=false
+ $('#script').value=''
+ setMode(false)
  for(const k in defaults){generation[k]++;remove(k)}
- $('#count').textContent='0 / 80'
  if(engine?.avatar){engine.avatar.destroy();engine.avatar=null;engine.photo=null;engine.maps=null;engine.fS?.dispose();engine.fS=null}
 }
 function canvas(w,h){
@@ -110,7 +216,7 @@ async function portrait(img){
 }
 // Render the source product independently of the generative network.
 function layout(face,item){
- const width=540,height=960,split=576
+ const width=540,height=960,split=item?576:height
  const output=canvas(width,height),ctx=output.getContext('2d',{alpha:false})
  function backdrop(img,y,h){
   const scale=Math.max(width/img.width,h/img.height)*1.18
@@ -127,9 +233,14 @@ function layout(face,item){
   const w=img.width*scale,sh=img.height*scale
   ctx.drawImage(img,(width-w)/2,y+(h-sh)/2,w,sh)
  }
- backdrop(face,0,split)
- backdrop(item,split,height-split)
- fit(item,split,height-split)
+ if(item){
+  backdrop(face,0,split)
+  backdrop(item,split,height-split)
+  fit(item,split,height-split)
+ }else{
+  ctx.fillStyle='#faf9f5'
+  ctx.fillRect(0,0,width,height)
+ }
  let source
  return {width,height,paint(frame,w,h){
   source??=canvas(w,h)
@@ -171,9 +282,15 @@ form.onsubmit=async e=>{
  if(!supported||busy)return
  clearMovie()
  const line=$('#script').value.trim()
- if(!photos.portrait||!photos.product)return message('Choose both images first.',true)
+ if(demo&&!clip)return message('Choose a demonstration video first.',true)
+ if(!photos.product)return message('Choose the product photo first.',true)
+ if((!demo||intro())&&!photos.portrait)return message('Choose a model photo first.',true)
+ if($('#script').value.length>$('#script').maxLength)return message('Shorten your script to '+$('#script').maxLength+' characters.',true)
  if(!/[a-z]/i.test(line)||/[^\x20-\x7E\s‘’“”–—…]/.test(line))return message('Enter a short English line using Latin letters.',true)
+ stopClip()
  busy=true
+ $('#modes').inert=true
+ $('#playClip').disabled=true
  $('.mast').inert=true
  fields.disabled=true
  $('#reset').hidden=true
@@ -184,11 +301,25 @@ form.onsubmit=async e=>{
  try{
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
   const audio=await speak(line,s=>message(s))
-  if((audio.size-44)/48000>8)throw Error('Please shorten the script to eight seconds or less.')
-  const actor=await startEngine()
-  await actor.register(await portrait(photos.portrait.img))
-  actor.layout=layout(photos.portrait.img,photos.product.img)
-  const movie=await actor.speak(audio,{headMotion:.75})
+  const seconds=demo?15:8
+  if((audio.size-44)/48000>seconds)throw Error('Please shorten the script to '+seconds+' seconds or less.')
+  let movie
+  if(!demo||intro()){
+   const actor=await startEngine()
+   await actor.register(await portrait(photos.portrait.img))
+   actor.layout=layout(photos.portrait.img,demo?null:photos.product.img)
+   movie=await actor.speak(demo?await introAudio(audio):audio,{headMotion:.75})
+  }
+  if(demo){
+   message('Preparing your demo…')
+   progress.value=0
+   movie=await renderDemo({clip,product:photos.product.img,audio,intro:movie,report(percent){
+    progress.value=percent
+    message('Rendering demo · '+percent+'%')
+   }})
+   $('#demoSlot').hidden=true
+  }
+  $('#save').download=demo?'Showra-demo.mp4':'Showra-presenter.mp4'
   video.src=$('#save').href=URL.createObjectURL(movie)
   $('#mock').hidden=true
   video.hidden=$('#ready').hidden=false
@@ -202,9 +333,12 @@ form.onsubmit=async e=>{
   if(/fetch|HTTP|download|import/i.test(reason))reason='A model download failed. Check your connection and retry.'
   message(reason.slice(0,180),true)
  }finally{
+  if(demo&&clip)clip.player.currentTime=0
   if(engine){engine.layout=null;engine.debug=null}
   try{await wake?.release()}catch{}
   busy=false
+  $('#modes').inert=false
+  $('#playClip').disabled=false
   $('.mast').inert=false
   $('#reset').hidden=false
   $('#stop').hidden=progress.hidden=true
@@ -222,7 +356,8 @@ async function check(){
   if(!h264.supported||!sound)throw Error()
   const gpu=await navigator.gpu?.requestAdapter().catch(()=>null)
   supported=true
-  $('#support').textContent='Your photos and script stay on this device. Allow about 300 MB for the first download. '+(gpu?'Use Wi-Fi and keep this tab open for several minutes.':'CPU mode can take several minutes. Keep this tab open.')
+  portraitSupport='Your photos and script stay on this device. Allow about 300 MB for the first download. '+(gpu?'Use Wi-Fi and keep this tab open for several minutes.':'CPU mode can take several minutes. Keep this tab open.')
+  setMode(demo)
   fields.disabled=false
  }catch{
   $('#support').className='error'
