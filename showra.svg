@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Showra" viewBox="0 0 266 64" width="266" height="64"><rect x="1" y="1" width="62" height="62" rx="17" fill="#103F39"/><path fill="#FCF8EE" d="M14 26Q14 20 20 17L39 8V19L25 26L44 35Q50 38 50 42Q50 46 44 49L25 58V47L39 40L20 31Q14 29 14 26Z"/><path fill="#FFAD75" d="M44 13 47 21 55 24 47 27 44 35 41 27 33 24 41 21Z"/><path fill="#FFAD75" d="M15 34 26 39 15 45Z"/><g stroke="#103F39" fill="none" stroke-width="6.6" stroke-linejoin="round">
+<path d="M108 21C104 11 82 12 82 23C82 34 107 28 107 40C107 51 84 53 80 41"/>
+<path d="M119 11V51M119 36C119 23 138 20 138 35V51"/>
+<circle cx="160" cy="38" r="11.3"/>
+<path d="M178 25 185 48H187L194 26H195L202 48H204L211 25"/>
+<path d="M220 25V51M220 38Q220 26 233 27"/>
+<circle cx="249" cy="38" r="11.3"/><path d="M260 25V51"/></g></svg>
