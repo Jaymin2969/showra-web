@@ -111,3 +111,4 @@ h2{font-size:clamp(43px,11vw,64px);margin:12px 0 23px}.split h2:last-child{margi
 }
 @media(max-width:375px){.actions{gap:10px}.watch{gap:4px;font-size:13px}.actions .cta{font-size:13px;padding:0 14px}.small.cta{font-size:12px;padding:0 10px}header img{width:98px}.overlay{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+#mac{position:absolute;top:4%;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;border-radius:24px;padding:5px 12px;background:#102621bd;color:#fff;font-size:clamp(10px,2cqw,13px);white-space:nowrap;font-weight:550}

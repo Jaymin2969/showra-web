@@ -15,6 +15,7 @@ function select(i){
   el.setAttribute('aria-label',(slot==='center'?'Play ':'Select ')+samples[k][0])
  })
  $('#title').textContent=title
+ .hidden=current!==0
  $('#time').textContent=duration
  $('#num').textContent='0'+(current+1)
  $('.track').style.setProperty('--pos',current*100+'%')
