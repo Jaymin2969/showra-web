@@ -1,0 +1,65 @@
+:root{--peach:#ffad75;--foam:#e7eee8;--focus:#ae4a1b;--border:#a9b8af}
+[hidden]{display:none!important}
+main.wrap{max-width:1060px;padding:46px 0 64px}
+.kicker{font-weight:650;letter-spacing:.13em;font-size:12px;text-transform:uppercase}
+.kicker:before{content:"";display:inline-block;width:10px;height:10px;background:var(--peach);transform:rotate(45deg);margin-right:12px}
+h1{font-size:clamp(54px,8vw,100px);margin:10px 0 16px}
+h2,legend{font:400 clamp(31px,3.2vw,44px)/1.15 Film,serif;letter-spacing:-.035em}
+p,small{color:var(--muted);overflow-wrap:anywhere}
+.lead{max-width:55ch;font-size:18px}
+.workspace{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,90px);align-items:start;margin-top:38px}
+aside{position:sticky;top:15px}
+.mat{padding:22px;border-radius:26px;background:var(--pine);color:var(--paper);text-align:center}
+.mat .bar,.row,.line,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mat .bar{font-size:13px;padding:0 0 16px}
+.stage{background:radial-gradient(ellipse,#466960,#183730);display:grid;place-items:center;aspect-ratio:1;max-height:48svh;margin:auto;width:100%;overflow:hidden;border-radius:15px;border:1px solid #ffad7566;position:relative}
+.stage img,video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#empty svg{width:50px;height:50px;color:var(--peach)}
+#empty p{color:var(--paper)}
+#filename{overflow-wrap:anywhere;margin:14px 0;font-size:13px}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 0}
+input,textarea,select{font:400 16px/1.4 DM,sans-serif;width:100%;min-width:0;display:block;margin-top:6px;background:white;border:1px solid var(--border);padding:11px;border-radius:12px;color:var(--ink)}
+textarea{resize:vertical}
+:focus-visible,.pick:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.pick{background:var(--paper);color:var(--pine);position:relative;border-radius:30px;cursor:pointer;padding:12px;margin:0}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+button,.line a{min-height:44px;font-weight:600;font-size:14px}
+#example,.text,.line a{text-decoration:underline;text-underline-offset:4px}
+#example{margin-top:6px}
+.line{justify-content:start}
+.line a{display:inline-flex;align-items:center}
+#notice,#report,#changes,#help{font-size:14px;color:var(--pine);margin:10px 0}
+#notice:empty,#changes:empty{display:none}
+.pair,#channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+form small{display:block;margin-top:10px}
+fieldset{margin:26px 0 18px;border:0;padding:0;min-width:0}
+legend{margin-bottom:8px}
+#channels label{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:9px;min-height:48px;cursor:pointer;margin-top:9px;line-height:1.3}
+#channels label:has(:checked){background:var(--foam);border-color:var(--pine)}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--pine);flex:none}
+#build{width:100%}
+#results{margin-top:58px;border-top:1px solid var(--line);padding-top:32px}
+#review{margin:8px 0;scroll-margin:25px}
+#drafts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0;align-items:start}
+article{background:var(--foam);border-radius:20px;padding:20px;min-width:0}
+article h3{font-size:20px;margin:0}
+article p{font-size:14px;margin:6px 0}
+article textarea{min-height:160px}
+article .row button,.line button,#calendar{color:var(--pine);text-decoration:underline;text-underline-offset:4px}
+article .row{gap:6px}
+#schedule{max-width:390px}
+#posters{display:flex;gap:9px;align-items:center;min-height:44px;margin:0}
+#coverHint{display:block;color:var(--muted)}
+#film{background:var(--ink)}
+@media(prefers-reduced-motion:no-preference){@keyframes rise{from{opacity:.45;transform:translateY(8px)}}.mat,article{animation:rise .35s ease-out}#channels label{transition:background .2s}}
+@media(max-height:800px){aside{position:static}}
+@media(max-width:760px){
+ main.wrap{padding-top:26px;width:90%}header img{max-width:116px}
+ .lead{font-size:16px}.workspace,#drafts{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:23px}
+ aside{position:static}.mat{padding:14px}.stage{aspect-ratio:1.75;max-height:245px}
+ .stage:has(#film:not([hidden])){aspect-ratio:1;max-height:48svh}
+ #channels label{font-size:13px;padding:8px;gap:6px}
+ .pair,#channels{column-gap:8px}
+ .pair label{font-size:13px}article{padding:15px}
+ .actions{justify-content:start;margin:0}
+}

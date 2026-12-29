@@ -1,7 +1,10 @@
+import {handoff} from './handoff.js'
+import {musicControls,mixMusic} from './music.js'
 import {speak} from './speech/index.js'
 import {openClip,introAudio,renderDemo} from './demo.js'
 const $=s=>document.querySelector(s)
 const form=$('form'), fields=$('fieldset'), status=$('#status'), progress=$('progress'), video=$('video')
+const publish=handoff('presenter',location.protocol!=='file:')
 const photos={}, defaults={portrait:'media/presenter.jpg',product:'media/headphones.jpg'}
 const preview=k=>$(k==='portrait'?'#facePreview':'#itemPreview')
 let engine, runtime, supported=false, busy=false
@@ -10,6 +13,12 @@ const message=(text,error=false)=>{status.textContent=text; status.classList.tog
 let demo=location.hash==='#demo',clip,clipVersion=0,loadingClip=false,portraitSupport=''
 const intro=()=>demo&&$('#demoIntro').checked
 const original={description:$('#description').textContent,consent:$('#consent').textContent}
+const music=musicControls({
+ changed(trackChanged){clearMovie();if(trackChanged)$('#permission').checked=false},
+ beforePreview(){video.pause()}
+})
+video.addEventListener('play',music.stop)
+window.addEventListener('pagehide',music.stop)
 function stopClip(){
  clip?.player.pause()
  $('#playClip').textContent='Play muted clip'
@@ -31,6 +40,7 @@ function scriptCount(){
 }
 function setMode(active){
  if(busy)return
+ music.stop()
  demo=active
  if((location.hash==='#demo')!==demo)history.replaceState(null,'',demo?'#demo':location.pathname+location.search)
  stopClip()
@@ -103,6 +113,7 @@ $('#demoClip').onchange=async e=>{
  }
 }
 function clearMovie(){
+ publish.clear()
  video.pause()
  if(video.hasAttribute('src')){
   URL.revokeObjectURL(video.src)
@@ -193,6 +204,7 @@ $('#sample').onclick=async()=>{
 }
 form.onreset=()=>{
  if(busy)return
+ music.reset()
  clipVersion++
  discardClip()
  $('#demoIntro').checked=false
@@ -288,6 +300,7 @@ form.onsubmit=async e=>{
  if($('#script').value.length>$('#script').maxLength)return message('Shorten your script to '+$('#script').maxLength+' characters.',true)
  if(!/[a-z]/i.test(line)||/[^\x20-\x7E\s‘’“”–—…]/.test(line))return message('Enter a short English line using Latin letters.',true)
  stopClip()
+ music.stop()
  busy=true
  $('#modes').inert=true
  $('#playClip').disabled=true
@@ -300,6 +313,7 @@ form.onsubmit=async e=>{
  let wake
  try{
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  const score=await music.selection()
   const audio=await speak(line,s=>message(s))
   const seconds=demo?15:8
   if((audio.size-44)/48000>seconds)throw Error('Please shorten the script to '+seconds+' seconds or less.')
@@ -308,12 +322,15 @@ form.onsubmit=async e=>{
    const actor=await startEngine()
    await actor.register(await portrait(photos.portrait.img))
    actor.layout=layout(photos.portrait.img,demo?null:photos.product.img)
-   movie=await actor.speak(demo?await introAudio(audio):audio,{headMotion:.75})
+   movie=await actor.speak(demo?await introAudio(audio):audio,{
+    headMotion:.75,
+    mixOutput:!demo&&score?voice=>mixMusic(voice,score):null
+   })
   }
   if(demo){
    message('Preparing your demo…')
    progress.value=0
-   movie=await renderDemo({clip,product:photos.product.img,audio,intro:movie,report(percent){
+   movie=await renderDemo({clip,product:photos.product.img,audio,score,intro:movie,report(percent){
     progress.value=percent
     message('Rendering demo · '+percent+'%')
    }})
@@ -321,6 +338,7 @@ form.onsubmit=async e=>{
   }
   $('#save').download=demo?'Showra-demo.mp4':'Showra-presenter.mp4'
   video.src=$('#save').href=URL.createObjectURL(movie)
+  publish.begin()(movie,$('#save').download)
   $('#mock').hidden=true
   video.hidden=$('#ready').hidden=false
   $('aside').classList.add('complete')

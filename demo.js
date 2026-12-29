@@ -1,5 +1,5 @@
-// This export reads image pixels and the video track only. Narration is the
-// sole audio stream. The MP4 is never posted to an encoding service.
+import {mixMusic} from './music.js'
+// Only the video track is taken from the clip. Mix voice and optional music locally.
 const fps=25, width=540, height=960, sampleRate=48000
 function waitFor(player,event,action){
  return new Promise((resolve,reject)=>{
@@ -90,7 +90,7 @@ async function* frames(clip,count){
  }
 }
 
-export async function renderDemo({clip,product,audio,intro,report}){
+export async function renderDemo({clip,product,audio,score,intro,report}){
  const {ArrayBufferTarget,Muxer}=await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm')
  const voice=await new OfflineAudioContext(1,1,sampleRate).decodeAudioData(await audio.arrayBuffer())
  const pre=intro?Math.min(36,Math.ceil(voice.duration*fps)):0
@@ -134,8 +134,8 @@ export async function renderDemo({clip,product,audio,intro,report}){
   for await(const frame of frames(clip,shots))await write(frame)
   while(index<total)await write(product)
   await v.flush()
-  const pcm=voice.getChannelData(0)
   const length=total*sampleRate/fps
+  const pcm=(score?mixMusic(voice,score,length):voice).getChannelData(0)
   for(let offset=0;offset<length;offset+=4096){
    const data=new Float32Array(Math.min(4096,length-offset))
    data.set(pcm.subarray(offset,offset+data.length))

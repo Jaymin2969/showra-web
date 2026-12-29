@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Showra Publish · Prepare your product posts</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css">
+<script type="module" src="publish.js"></script></head>
+<body>
+<header class="wrap"><a href="./"><img src="showra.svg" width="140" alt="Showra home"></a><a href="./#tools">← Studio tools</a></header>
+<main class="wrap">
+<div class="kicker">Seller studio</div><h1>Showra <em>Publish</em></h1>
+<p class="lead">Prepare posts and listings on your device. You choose where to share the finished files.</p>
+<div class="workspace">
+<aside>
+<div class="mat">
+<div class="bar"><span>Media preview</span><span id="size">No file</span></div>
+<div class="stage"><div id="empty"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="7" y="10" width="46" height="40" rx="7"/><circle cx="21" cy="23" r="5"/><path d="M7 44l13-11 8 6 13-14 12 11"/></svg><p>Add a product shot or reel</p></div>
+<img id="still" alt="Your selected product" hidden><video id="film" playsinline controls hidden aria-label="Selected video"></video></div>
+<div id="filename">JPG, PNG, WebP, MP4 or WebM · 100 MB max</div>
+<label class="pick"><span id="pickText">Choose media</span><input id="file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+<button id="example" type="button">Try a sample product</button>
+</div>
+<p id="notice" role="status"></p>
+<div class="line" id="mediaActions" hidden><button id="share">Share file ↗</button><a id="save">Download original ↓</a></div>
+<label id="posters" hidden><input id="cover" type="checkbox"> Include square and vertical covers</label>
+<small id="coverHint" hidden>Pause on a frame to use it. Covers fit the full image on a cream background.</small>
+<p id="help" hidden>Copy your caption separately. Your phone decides which apps appear.</p>
+</aside>
+<form id="setup">
+<div class="row"><h2>Product details</h2><button type="reset" class="text">Clear all</button></div>
+<label>Product name<input type="text" id="name" required maxlength="90" placeholder="e.g. Studio headphones"></label>
+<div class="pair"><label>Price (₹)<input id="price" type="number" inputmode="decimal" min="0" max="999999999" step=".01" placeholder="1,499"></label>
+<label>Original price (₹)<input id="was" type="number" inputmode="decimal" min="0" max="999999999" step=".01" placeholder="Optional"></label></div>
+<label>Product details<textarea id="feature" rows="2" maxlength="600" placeholder="Add verified features, materials or sizes"></textarea></label>
+<div class="pair"><label>Language<select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label>
+<label>SKU <input type="text" id="sku" maxlength="80" placeholder="Optional"></label></div>
+<small>We use templates in your chosen language. Enter product details in that language.</small>
+<fieldset><legend>Where will you share?</legend><div id="channels"></div></fieldset>
+<p id="changes" role="status"></p>
+<button id="build" class="cta">Preview drafts <span aria-hidden="true">↓</span></button>
+</form>
+</div>
+<section id="results" hidden>
+<div class="kicker">Review before sharing</div>
+<h2 tabindex="-1" id="review">Your drafts</h2>
+<p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Changes stay in this tab.</p>
+<div id="drafts"></div>
+<div class="actions"><button class="cta" id="kit">Download kit ↓</button><button class="text" id="remind">Set a reminder</button></div>
+<div id="schedule" hidden><label>Review time on this device<input type="datetime-local" id="when"></label><button id="calendar">Save calendar reminder ↓</button><p>Import the file into your calendar. This won't publish anything.</p></div>
+<p id="report" role="status"></p>
+</section>
+</main>
+<footer class="wrap"><a href="./">← Home</a><a href="presenter.html">AI presenter ↗</a></footer>
+</body></html>

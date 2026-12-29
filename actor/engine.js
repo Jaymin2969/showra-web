@@ -244,7 +244,7 @@ export class Engine {
     this.timings.register_s = (performance.now() - t0) / 1000;
   }
 
-  async speak(audioFile, {emotion = null, headMotion = 1.0, seed = 1, onFrame = () => {}} = {}) {
+  async speak(audioFile, {emotion = null, headMotion = 1.0, seed = 1, onFrame = () => {}, mixOutput = null} = {}) {
     if (!this.avatar) throw new Error("register a photo first");
     const t0 = performance.now();
     this.status("reading the audio");
@@ -262,7 +262,8 @@ export class Engine {
     }
     this.debug = {mono16k, plan};  // for test.html diagnostics
     const t1 = performance.now();
-    const blob = await this.#render(plan, original, onFrame);
+    // Motion must always follow the clean voice, even with a soundtrack.
+    const blob = await this.#render(plan, mixOutput ? mixOutput(original) : original, onFrame);
     const t2 = performance.now();
     this.timings.speak = {frames: plan.n, audio_motion_s: (t1 - t0) / 1000, render_s: (t2 - t1) / 1000,
                           ms_per_frame: (t2 - t1) / plan.n, clip_s: plan.n / FPS};

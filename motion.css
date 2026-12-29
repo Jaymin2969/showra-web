@@ -127,3 +127,6 @@
 /* Isolate the film slate so Android Chrome doesn't repaint header text over it. */
 @media (pointer:coarse) { .showcase { transform:translateZ(0) } }
 .story-actions .story-photo { min-height:44px; font-size:14px; color:var(--spark); text-decoration:underline; text-underline-offset:4px }
+
+footer a{min-height:44px}
+@media(max-width:360px){footer a{font-size:13px}}

@@ -25,7 +25,7 @@
 </div>
 </div>
 <div class="format"><span class="label">Video preview</span><strong id="tag" role="status">Example layout</strong><span>9:16 · 540 × 960 MP4</span><button type="button" hidden id="playClip">Play muted clip</button></div>
-<div id="ready" hidden><a download="Showra-presenter.mp4" class="cta" id="save">Save MP4 ↓</a><p>Check speech and facial details before sharing. Disclose the AI presenter.</p></div>
+<div id="ready" hidden><a download="Showra-presenter.mp4" class="cta" id="save">Save MP4 ↓</a><div class="publish-action" hidden><button type="button" data-publish="presenter" aria-label="Open Publish in a new tab">Open Publish <span aria-hidden="true">↗</span></button><small role="status"></small></div><p>Check speech and facial details before sharing. Disclose the AI presenter.</p></div>
 </aside>
 <div class="inputs">
 <p id="support" role="status">Checking this browser…</p>
@@ -46,7 +46,22 @@
 <p class="tip" id="portraitGuide">Use a clear, front-facing adult portrait with a relaxed mouth.</p>
 <div class="row"><label for="script"><b>02 &nbsp; English script</b></label><small id="duration"><span id="speechLimit">8s max</span> · <span id="count">0 / 80</span></small></div>
 <textarea required maxlength="80" id="script" aria-describedby="duration" rows="3" placeholder="Take a closer look at these black headphones."></textarea>
-<label class="permission"><input type="checkbox" id="permission" required><span id="consent">I have permission to use both photos and animate this person saying these words.</span></label>
+<div class="musicRow">
+<label for="music"><b>03 &nbsp; Music</b></label>
+<select id="music"><option value="off">Off</option><option value="soft-focus">Soft Focus</option><option value="custom">My own file</option></select>
+</div>
+<div id="musicSettings" hidden>
+<div id="ownTrack" hidden><label for="musicFile">Your music · Up to 20 MB</label>
+<input type="file" id="musicFile" accept="audio/*,.m4a" aria-describedby="rightsHint">
+<small id="rightsHint">Use music you have permission to publish. Short tracks loop.</small></div>
+<div class="levelRow">
+<label for="musicVolume">Volume <output id="musicLevel" for="musicVolume">35%</output></label>
+<input type="range" min="0" max="100" value="35" id="musicVolume">
+<button type="button" id="musicPreview" aria-pressed="false" disabled>Preview</button>
+</div>
+<p role="status" id="musicStatus"></p>
+</div>
+<label class="permission"><input type="checkbox" id="permission" required><span><span id="consent">I have permission to use both photos and animate this person saying these words.</span><span id="musicRights" hidden> I have the rights to use the selected music.</span></span></label>
 <button class="cta" id="generate" type="submit">Generate video <span aria-hidden="true">→</span></button>
 </fieldset>
 <button type="button" hidden id="stop">Cancel and clear</button>
