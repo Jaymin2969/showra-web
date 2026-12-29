@@ -1,0 +1,9 @@
+#scanner{background:var(--foam);color:var(--ink);border-radius:20px;padding:18px;margin:18px 0;scroll-margin-top:14px;overflow-wrap:anywhere}
+#scanner h3{font:400 28px/1.12 Film,serif;letter-spacing:-.025em;margin:0}
+#scanner button{border-radius:28px;padding:10px 16px;background:var(--pine);color:var(--paper);min-height:44px}
+#scanner button:hover{background:var(--ink)}
+#scanner p,#scanner small{font-size:14px;line-height:1.45;margin:10px 0 0}
+#scanner small{font-size:13px;display:block;color:var(--muted)}
+#scanner select{max-width:100%}
+#applyScan{margin-top:12px;width:100%}
+#scanner[data-loading] #scanProduct{background:transparent;color:var(--pine);border:1px solid currentColor}

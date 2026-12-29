@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.facebook.com; media-src blob:; connect-src 'self' https://graph.facebook.com https://rupload.facebook.com https://www.facebook.com https://connect.facebook.net; script-src 'self' https://connect.facebook.net; frame-src https://www.facebook.com https://staticxx.facebook.com; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.facebook.com; media-src blob:; connect-src 'self' https://graph.facebook.com https://rupload.facebook.com https://www.facebook.com https://connect.facebook.net; script-src 'self' 'wasm-unsafe-eval' https://connect.facebook.net; worker-src 'self'; frame-src https://www.facebook.com https://staticxx.facebook.com; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Showra Publish · Prepare your product posts</title>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css"><link rel="stylesheet" href="template.css"><link rel="stylesheet" href="social.css">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="scanner.css"><link rel="stylesheet" href="returns.css"><link rel="stylesheet" href="template.css"><link rel="stylesheet" href="social.css">
 <script type="module" src="publish.js"></script></head>
 <body>
 <header class="wrap"><a href="./"><img src="showra.svg" width="140" alt="Showra home"></a><a href="./#tools">← Studio tools</a></header>
 <main class="wrap">
 <div class="kicker">Seller studio</div><h1>Showra <em>Publish</em></h1>
 <p class="lead">Prepare posts and listings on your device. You choose where to share the finished files.</p>
-<div class="publish-jumps"><a class="social-jump" href="#marketplaces">Marketplace listings ↓</a><a class="social-jump" href="#social">Instagram &amp; Facebook sharing ↓</a></div>
+<div class="publish-jumps"><a class="social-jump" href="#library">Product library ↓</a><a class="social-jump" href="#marketplaces">Marketplace listings ↓</a><a class="social-jump" href="#social">Instagram &amp; Facebook sharing ↓</a></div>
 <div class="workspace">
 <aside>
 <div class="mat">
@@ -22,13 +22,14 @@
 <button id="example" type="button">Try a sample product</button>
 </div>
 <p id="notice" role="status"></p>
+<section id="scanner"></section>
 <div class="line" id="mediaActions" hidden><button id="share">Share file ↗</button><a id="save">Download original ↓</a></div>
 <label id="posters" hidden><input id="cover" type="checkbox"> Include square and vertical covers</label>
 <small id="coverHint" hidden>Pause on a frame to use it. Covers fit the full image on a cream background.</small>
 <p id="help" hidden>Copy your caption separately. Your phone decides which apps appear.</p>
 </aside>
 <form id="setup">
-<div class="row"><h2>Product details</h2><button type="reset" class="text">Clear all</button></div>
+<div class="row"><h2>Product details</h2><button type="reset" class="text" title="Clear current work without deleting saved products">Clear all</button></div>
 <label>Product name<input type="text" id="name" required maxlength="90" placeholder="e.g. Studio headphones"></label>
 <div class="pair"><label>Price (₹)<input id="price" type="number" inputmode="decimal" min="0" max="999999999" step=".01" placeholder="1,499"></label>
 <label>Original price (₹)<input id="was" type="number" inputmode="decimal" min="0" max="999999999" step=".01" placeholder="Optional"></label></div>
@@ -44,15 +45,29 @@
 <div class="pair"><label>Brand<input id="brand" maxlength="90" placeholder="Brand name"></label><label>Category<input id="category" maxlength="120" placeholder="e.g. Audio"></label></div>
 <div class="pair"><label>Variant<input id="variant" maxlength="100" placeholder="Colour or size"></label><label>Stock (units)<input id="stock" type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="Quantity"></label></div>
 </section>
+<section id="returns"></section>
 <fieldset><legend>Where will you share?</legend><div id="channels"></div></fieldset>
 <p id="changes" role="status"></p>
 <button id="build" class="cta">Preview drafts <span aria-hidden="true">↓</span></button>
 </form>
 </div>
+<section id="library" aria-labelledby="libraryHeading">
+<div class="row"><h2 id="libraryHeading">Product library</h2><button class="text" id="newProduct">New product</button></div>
+<p>Save media, product details and edited drafts in this browser. Anyone using this browser profile can open them. Clearing site data removes saved products.</p>
+<div class="library-current">
+<div><strong id="libraryName">New product</strong><p id="libraryStatus" role="status">Not saved</p></div>
+<button class="cta" id="saveProduct">Save product</button>
+<label><input type="checkbox" id="autosave">Autosave this product</label>
+</div>
+<div id="libraryShelf" hidden>
+<label>Find a saved product<input type="search" id="librarySearch" autocomplete="off" placeholder="Name, SKU or brand"></label>
+<div id="productList"></div>
+</div>
+</section>
 <section id="results" hidden>
 <div class="kicker">Review before sharing</div>
 <h2 tabindex="-1" id="review">Your drafts</h2>
-<p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Edits stay in this tab until you share or upload.</p>
+<p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Save to the product library to keep your edits in this browser.</p>
 <p id="sheetNotice" hidden>CSVs are preparation worksheets only. Check each seller portal’s current category template and required fields before uploading. Showra never signs in or submits listings for you.</p>
 <div id="drafts"></div>
 <div class="actions"><button class="cta" id="kit">Download kit ↓</button><button class="text" id="remind">Set a reminder</button></div>

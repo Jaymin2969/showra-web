@@ -130,3 +130,10 @@
 
 footer a{min-height:44px}
 @media(max-width:360px){footer a{font-size:13px}}
+
+.seller-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:40px}
+.seller-tools a{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:24px 0 6px;border-top:1px solid var(--line);font-weight:600;letter-spacing:-.02em;color:var(--pine)}
+.seller-tools svg{margin-top:2px}
+.seller-tools small{display:block;font-size:15px;color:var(--muted);font-weight:400;letter-spacing:normal;margin-top:5px}
+.seller-tools a:is(:hover,:focus-visible) span::first-line{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:940px){.seller-tools{grid-template-columns:1fr;gap:0}.seller-tools a{padding:18px 0}}

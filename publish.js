@@ -1,3 +1,6 @@
+import {initLibrary} from './library.js'
+import {initScanner} from './scanner.js'
+import {initReturns} from './returns.js'
 import {sellerTemplates} from './template.js'
 import {socialTools} from './social.js'
 import {zip} from './kit.js'
@@ -25,7 +28,7 @@ const labels={
 }
 const drafts=new Map()
 const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm'}
-let sample=false,asset,url,rev=0,ready=false
+let sample=false,asset,url,rev=0,ready=false,mediaError=false
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el}
 for(const [id,[title]] of Object.entries(channels)){
  const label=node('label'),box=node('input')
@@ -40,6 +43,7 @@ $('selectMarkets').onclick=()=>{
  for(const box of $('channels').querySelectorAll('input'))if(markets[box.value])box.checked=true
  invalidate()
  marketStatus()
+ library.changed()
 }
 $('channels').addEventListener('input',marketStatus)
 function facts(){
@@ -73,6 +77,41 @@ const social=socialTools(()=>({
    .map(card=>[card.dataset.channel,card.querySelector('textarea').value]))
 }))
 const templates=sellerTemplates(save,cell)
+const refreshScanner=initScanner({getMedia:()=>({file:asset,element:asset?.type.startsWith('video/')?$('film'):$('still'),ready})})
+const refreshReturns=initReturns()
+const savedControls=()=>[...$('setup').querySelectorAll('input[id],textarea[id],select[id]')].filter(el=>!el.readOnly&&el.type!=='file')
+const library=initLibrary({
+ snapshot(){
+  if(mediaError||asset&&!ready)throw Error('Wait for a working preview or choose a supported file before saving.')
+  const fields=Object.fromEntries(savedControls().map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]))
+  return {fields,media:asset,channels:selected(),drafts:[...drafts],sample,cover:$('cover').checked,when:$('when').value,preview:!$('results').hidden}
+ },
+ restore(data){
+  clearProject()
+  if(data.media)choose(data.media,true)
+  sample=data.sample
+  for(const el of savedControls()){
+   if(!Object.hasOwn(data.fields,el.id))continue
+   if(el.type==='checkbox')el.checked=!!data.fields[el.id]
+   else el.value=data.fields[el.id]
+  }
+  for(const box of $('channels').querySelectorAll('input'))box.checked=data.channels.includes(box.value)
+  for(const [key,value] of data.drafts)drafts.set(key,value)
+  $('cover').checked=data.cover
+  $('when').value=data.when||''
+  marketStatus()
+  refreshReturns()
+  if(data.preview&&data.channels.length)render(false)
+ },
+ clear:clearProject
+})
+// Guard only the user's reset button. New/open flows already confirm before
+// resetting the form programmatically.
+$('setup').querySelector('[type=reset]').onclick=e=>{
+ if(!library.confirmLeave())e.preventDefault()
+}
+function clearProject(){ $('setup').reset() }
+
 function invalidate(){
  templates.close()
  rev++
@@ -81,10 +120,11 @@ function invalidate(){
  social.changed()
  $('report').textContent=''
 }
-$('setup').addEventListener('input',invalidate)
+$('setup').addEventListener('input',()=>{invalidate();library.changed()})
 function clearMedia(){
  if(url)URL.revokeObjectURL(url)
- asset=url=null;ready=false
+ asset=url=null;ready=mediaError=false
+ refreshScanner()
  for(const id of ['film','still']){
   $(id).onloadedmetadata=$(id).onload=$(id).onerror=null
   $(id).removeAttribute('src');$(id).hidden=true
@@ -100,26 +140,28 @@ function clearMedia(){
  $('notice').textContent=''
  social.changed()
 }
-function choose(file){
- if(sample){
-  sample=false;drafts.clear()
-  for(const key of ['name','price','feature','was','sku',...extraFields])$(key).value=''
-  $('drafts').replaceChildren()
- }
- invalidate();clearMedia()
+function choose(file,restoring=false){
  const type=file.type.split(';')[0].toLowerCase()
  if(!formats[type]||!file.size||file.size>100*1024*1024){
   $('notice').textContent='Choose a supported photo or video up to 100 MB.';return
  }
+ if(sample){
+  clearProject()
+ }
+ invalidate();clearMedia()
  asset=file;url=URL.createObjectURL(file)
+ refreshScanner()
+ if(!restoring)library.changed()
  const film=type.startsWith('video'),el=$(film?'film':'still')
  $('empty').hidden=true;el.hidden=false
- el.onerror=()=>{invalidate();clearMedia();$('notice').textContent='Unable to display that file. Try a JPEG or H.264 MP4.'}
+ el.onerror=()=>{if(asset!==file)return;invalidate();clearMedia();mediaError=true;$('notice').textContent='Unable to display that file. Try a JPEG or H.264 MP4.'}
  el[film?'onloadedmetadata':'onload']=()=>{
   if(asset!==file)return
   const w=el.videoWidth||el.naturalWidth,h=el.videoHeight||el.naturalHeight
   if(!w||!h){el.onerror();return}
   ready=true
+  refreshScanner()
+  if(!restoring)library.changed()
   social.changed()
   $('size').textContent=w+' × '+h
   $('posters').hidden=$('mediaActions').hidden=false
@@ -152,7 +194,8 @@ async function shareFile(status){
  }catch(e){status.textContent=e.name==='AbortError'?'Sharing canceled. Your draft is still here.':'Could not share. Download the original and attach it in the app.'}
 }
 $('example').onclick=async()=>{
- if((asset||facts().name||drafts.size)&&!confirm('Replace this project with the sample?'))return
+ if(library.busy())return
+ if((asset||facts().name||drafts.size||library.dirty())&&!confirm('Replace this project with the sample?'))return
  $('setup').reset()
  const start=rev
  try{
@@ -164,12 +207,26 @@ $('example').onclick=async()=>{
   sample=true
   $('name').value='Studio headphones';$('price').value='1499'
   $('feature').value='Black over-ear headphones'
+  refreshReturns()
+  library.changed()
   $('notice').textContent='Sample only. Replace these details before sharing.'
  }catch{$('notice').textContent='Sample unavailable. Choose a file from your device.'}
 }
-$('setup').onreset=()=>{queueMicrotask(marketStatus);templates.clear();sample=false;invalidate();clearMedia();drafts.clear();$('drafts').replaceChildren();$('changes').textContent='';$('when').value='';$('schedule').hidden=true}
+$('setup').onreset=()=>{
+ templates.clear()
+ sample=false
+ invalidate()
+ clearMedia()
+ drafts.clear()
+ $('drafts').replaceChildren()
+ $('changes').textContent=''
+ $('when').value=''
+ $('schedule').hidden=true
+ library.reset()
+ queueMicrotask(()=>{marketStatus();refreshReturns();library.update()})
+}
 function selected(){return [...$('channels').querySelectorAll(':checked')].map(el=>el.value)}
-function render(){
+function render(scroll=true){
  const f=facts()
  const root=$('drafts')
  root.replaceChildren()
@@ -186,8 +243,8 @@ function render(){
    const row=node('div');row.className='row'
    const copy=node('button','Copy text'),revert=node('button','Use latest details')
    revert.hidden=!drafts.has(key)
-   box.oninput=()=>{rev++;drafts.set(key,box.value);revert.hidden=false;copy.textContent='Copy text';social.edited()}
-   revert.onclick=()=>{rev++;box.value=generated;drafts.delete(key);revert.hidden=true;copy.textContent='Copy text';social.edited()}
+   box.oninput=()=>{rev++;drafts.set(key,box.value);revert.hidden=false;copy.textContent='Copy text';social.edited();library.changed()}
+   revert.onclick=()=>{rev++;box.value=generated;drafts.delete(key);revert.hidden=true;copy.textContent='Copy text';social.edited();library.changed()}
    copy.onclick=async()=>{
     try{await navigator.clipboard.writeText(box.value);copy.textContent='Copied'}
     catch{box.focus();box.select();copy.textContent='Text selected · copy manually'}
@@ -229,7 +286,7 @@ function render(){
  $('sheetNotice').hidden=!selected().some(id=>markets[id]||id==='marketplace')
  $('results').hidden=false
  social.changed()
- $('review').focus({preventScroll:true});$('review').scrollIntoView({block:'start'})
+ if(scroll){$('review').focus({preventScroll:true});$('review').scrollIntoView({block:'start'})}
 }
 $('setup').onsubmit=e=>{
  e.preventDefault()
@@ -258,7 +315,8 @@ function worksheet(card,f){
  ]
  return '\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')
 }
-$('cover').oninput=()=>rev++
+$('cover').oninput=()=>{rev++;library.changed()}
+$('when').oninput=library.changed
 async function covers(files){
  const src=$('film').hidden?$('still'):$('film')
  if(src=== $('film')){
@@ -322,9 +380,12 @@ if(incoming&&window.BroadcastChannel){
  link.onmessage=({data})=>{
   if(!(data?.file instanceof File))return
   clearTimeout(timer)
+  if((library.dirty()||asset||facts().name)&&!confirm('Replace this product with the incoming export?')){link.close();return}
   link.postMessage('received');link.close()
+  clearProject()
   choose(data.file)
   for(const key of ['name','price','feature'])$(key).value=data[key]||''
+  refreshReturns();library.changed()
  }
  link.postMessage('ready')
 }
