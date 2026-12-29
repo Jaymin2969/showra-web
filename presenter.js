@@ -174,6 +174,7 @@ form.onsubmit=async e=>{
  if(!photos.portrait||!photos.product)return message('Choose both images first.',true)
  if(!/[a-z]/i.test(line)||/[^\x20-\x7E\s‘’“”–—…]/.test(line))return message('Enter a short English line using Latin letters.',true)
  busy=true
+ $('.mast').inert=true
  fields.disabled=true
  $('#reset').hidden=true
  $('#stop').hidden=progress.hidden=false
@@ -204,6 +205,7 @@ form.onsubmit=async e=>{
   if(engine){engine.layout=null;engine.debug=null}
   try{await wake?.release()}catch{}
   busy=false
+  $('.mast').inert=false
   $('#reset').hidden=false
   $('#stop').hidden=progress.hidden=true
   fields.disabled=false

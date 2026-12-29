@@ -5,10 +5,10 @@
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="presenter.css">
 <script type="module" src="presenter.js"></script>
 </head><body>
-<header class="wrap"><a href="./"><img src="showra.svg" alt="Showra home" width="143" height="35"></a><a href="studio.html#photos" class="plain">Photo editor ↗</a></header>
+<header class="wrap mast"><a href="./"><img src="showra.svg" alt="Showra home" width="143" height="35"></a><nav class="editor-switch" aria-label="Studio tools"><a aria-label="Photo reel (opens in new tab)" href="studio.html#photos" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 5"/></svg>Photo reel</a><a aria-label="3D turntable (opens in new tab)" href="studio.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>3D turntable</a><button type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="8" r="4"/><path d="M3 21a8 8 0 0 1 16 0m0-18v5m-2.5-2.5h5"/></svg>AI presenter</button></nav><a href="./" id="homeLink">← Home</a></header>
 <main class="maker">
 <div class="lead">
-<div class="label">Showra studio &nbsp; / &nbsp; Beta</div>
+<div class="label">Browser studio · Beta</div>
 <h1>AI <em>presenter</em></h1>
 <p>Give your portrait a voice and show the original product below it. Only the face moves.</p>
 </div>
@@ -17,7 +17,7 @@
 <div id="mock"><img id="facePreview" src="media/presenter.jpg" alt="Example presenter"><img id="itemPreview" src="media/headphones.jpg" alt="Example product"></div>
 <video hidden playsinline controls aria-label="Your generated video"></video>
 </div>
-<div class="format"><span class="label">Video preview</span><strong id="tag" role="status">Example layout</strong><span>9:16 · Vertical MP4</span></div>
+<div class="format"><span class="label">Video preview</span><strong id="tag" role="status">Example layout</strong><span>9:16 · 540 × 960 MP4</span></div>
 <div id="ready" hidden><a download="Showra-presenter.mp4" class="cta" id="save">Save MP4 ↓</a><p>Check speech and facial details before sharing. Disclose the AI presenter.</p></div>
 </aside>
 <div class="inputs">
