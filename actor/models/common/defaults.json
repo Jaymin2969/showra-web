@@ -1,0 +1,209 @@
+{
+ "kw": {
+  "type": "dict",
+  "keys": [
+   "max_size",
+   "template_n_frames",
+   "crop_scale",
+   "crop_vx_ratio",
+   "crop_vy_ratio",
+   "crop_flag_do_rot",
+   "smo_k_s",
+   "emo",
+   "eye_f0_mode",
+   "ch_info",
+   "overlap_v2",
+   "fix_kp_cond",
+   "fix_kp_cond_dim",
+   "sampling_timesteps",
+   "online_mode",
+   "v_min_max_for_clip",
+   "smo_k_d",
+   "N_d",
+   "use_d_keys",
+   "relative_d",
+   "drive_eye",
+   "delta_eye_arr",
+   "delta_eye_open_n",
+   "fade_type",
+   "fade_out_keys",
+   "flag_stitching",
+   "overall_ctrl_info"
+  ]
+ },
+ "kw.max_size": {
+  "type": "value",
+  "value": 1920
+ },
+ "kw.template_n_frames": {
+  "type": "value",
+  "value": -1
+ },
+ "kw.crop_scale": {
+  "type": "value",
+  "value": 2.3
+ },
+ "kw.crop_vx_ratio": {
+  "type": "value",
+  "value": 0
+ },
+ "kw.crop_vy_ratio": {
+  "type": "value",
+  "value": -0.125
+ },
+ "kw.crop_flag_do_rot": {
+  "type": "value",
+  "value": true
+ },
+ "kw.smo_k_s": {
+  "type": "value",
+  "value": 13
+ },
+ "kw.emo": {
+  "type": "array"
+ },
+ "kw.eye_f0_mode": {
+  "type": "value",
+  "value": false
+ },
+ "kw.ch_info": {
+  "type": "dict",
+  "keys": [
+   "x_s_info_lst",
+   "sc",
+   "eye_open_lst",
+   "eye_ball_lst"
+  ]
+ },
+ "kw.ch_info.x_s_info_lst": {
+  "type": "list",
+  "len": 1
+ },
+ "kw.ch_info.x_s_info_lst.0": {
+  "type": "dict",
+  "keys": [
+   "pitch",
+   "yaw",
+   "roll",
+   "t",
+   "exp",
+   "scale",
+   "kp"
+  ]
+ },
+ "kw.ch_info.x_s_info_lst.0.pitch": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.yaw": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.roll": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.t": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.exp": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.scale": {
+  "type": "array"
+ },
+ "kw.ch_info.x_s_info_lst.0.kp": {
+  "type": "array"
+ },
+ "kw.ch_info.sc": {
+  "type": "array"
+ },
+ "kw.ch_info.eye_open_lst": {
+  "type": "list",
+  "len": 1
+ },
+ "kw.ch_info.eye_open_lst.0": {
+  "type": "array"
+ },
+ "kw.ch_info.eye_ball_lst": {
+  "type": "list",
+  "len": 1
+ },
+ "kw.ch_info.eye_ball_lst.0": {
+  "type": "array"
+ },
+ "kw.overlap_v2": {
+  "type": "value",
+  "value": 10
+ },
+ "kw.fix_kp_cond": {
+  "type": "value",
+  "value": 1
+ },
+ "kw.fix_kp_cond_dim": {
+  "type": "value",
+  "value": [
+   0,
+   202
+  ]
+ },
+ "kw.sampling_timesteps": {
+  "type": "value",
+  "value": 50
+ },
+ "kw.online_mode": {
+  "type": "value",
+  "value": false
+ },
+ "kw.v_min_max_for_clip": {
+  "type": "array"
+ },
+ "kw.smo_k_d": {
+  "type": "value",
+  "value": 3
+ },
+ "kw.N_d": {
+  "type": "value",
+  "value": -1
+ },
+ "kw.use_d_keys": {
+  "type": "value",
+  "value": null
+ },
+ "kw.relative_d": {
+  "type": "value",
+  "value": true
+ },
+ "kw.drive_eye": {
+  "type": "value",
+  "value": null
+ },
+ "kw.delta_eye_arr": {
+  "type": "array"
+ },
+ "kw.delta_eye_open_n": {
+  "type": "value",
+  "value": 0
+ },
+ "kw.fade_type": {
+  "type": "value",
+  "value": "d0"
+ },
+ "kw.fade_out_keys": {
+  "type": "value",
+  "value": [
+   "exp"
+  ]
+ },
+ "kw.flag_stitching": {
+  "type": "value",
+  "value": true
+ },
+ "kw.overall_ctrl_info": {
+  "type": "dict",
+  "keys": [
+   "delta_pitch"
+  ]
+ },
+ "kw.overall_ctrl_info.delta_pitch": {
+  "type": "value",
+  "value": 2
+ }
+}
