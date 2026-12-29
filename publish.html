@@ -57,7 +57,7 @@
 <button class="cta" id="connect" hidden>Connect with Meta ↗</button>
 <button class="text" id="disconnect" hidden>Disconnect</button>
 </div>
-<p role="status" id="socialStatus">Direct posting is awaiting activation. Prepare drafts here and use Meta Business Suite to share them.</p>
+<p role="status" id="socialStatus">Sign in on Instagram or Facebook with your own account. Check the active profile before you post. Showra never asks for your password.</p>
 <p id="connectionNote" hidden>Connect a Facebook Page to see linked Instagram professional accounts. Reconnect after reloading. Connecting alone never sends a post.</p>
 <div id="connected" hidden>
 <div class="social-grid">
@@ -86,18 +86,26 @@
 <p id="postStatus" role="status"></p>
 <ul id="deliveries" aria-label="Submission results" aria-live="polite"></ul>
 </div>
+<div class="account-links">
+<a id="open-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a>
+<a id="open-facebook" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Open Facebook ↗</a>
+</div>
 <div class="manual">
-<h3>Post with Meta Business Suite</h3>
-<p>Connect in Business Suite to post or schedule on Instagram and Facebook. A Showra calendar reminder only reminds you to review your draft.</p>
+<h3>Share from your phone</h3>
 <ol>
-<li><b>Download your file.</b> <a href="#file">Choose your video or photo</a> first.<br><a id="manualDownload" class="social-jump" hidden>Download original ↓</a></li>
-<li><b>Copy a caption.</b> Select Instagram or Facebook above, <a href="#build">preview the drafts</a> and edit the text before copying.<div class="line"><button id="copyInstagram" class="text" hidden>Copy Instagram</button><button id="copyFacebook" class="text" hidden>Copy Facebook</button></div><span id="copyStatus" role="status"></span></li>
-<li><b>Create a post.</b> Choose your accounts, attach the file, paste the matching caption and choose a time. Confirm Schedule in Business Suite and check Planner before closing.<br><a class="social-jump" href="https://business.facebook.com/latest/home" target="_blank" rel="noopener noreferrer">Open Meta Business Suite ↗</a></li>
+<li><b>Copy your caption</b> <a href="#build">Preview drafts</a> to create a caption for each selected account.<div class="line"><button id="copyInstagram" class="text" hidden>Copy Instagram</button><button id="copyFacebook" class="text" hidden>Copy Facebook</button></div><span id="copyStatus" role="status"></span></li>
+<li><b>Share your file</b> <a href="#file" id="chooseSocial">Choose a video or photo</a><span id="selectedSocial"></span>
+<div class="line"><button class="cta small" id="sendMedia" hidden>Share file ↗</button><a id="manualDownload" class="social-jump" hidden>Download original ↓</a></div><span id="sendStatus" role="status"></span></li>
+<li><b>Finish in the app</b> Choose Instagram or Facebook from the share menu. If it’s missing, download the file and add it to a new post. Paste the caption, review and publish.</li>
 </ol>
 </div>
+<h3>Schedule a post</h3>
+<p>For Facebook Pages and linked professional Instagram accounts, sign in to Meta Business Suite. Add the downloaded file and caption, select your accounts and time, then confirm Schedule. Check Planner before closing.</p>
+<a id="open-suite" class="cta small" href="https://business.facebook.com/latest/home" target="_blank" rel="noopener noreferrer">Open Meta Business Suite ↗</a>
+<p>Opening a link won’t transfer your draft or publish anything. Calendar reminders only alert you.</p>
 <div class="line">
 <a href="privacy.html">Privacy &amp; data deletion</a>
-<a href="https://github.com/Jaymin2969/showra-web/blob/main/META-SETUP.md" target="_blank" rel="noopener noreferrer">Meta setup guide ↗</a>
+
 </div>
 </section>
 <dialog id="postReview" aria-labelledby="confirmTitle">

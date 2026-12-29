@@ -29,6 +29,11 @@ export function socialTools(project){
   const {file,url,drafts}=project()
   const save=$('manualDownload')
   save.hidden=!file
+  $('chooseSocial').hidden=!!file
+  $('selectedSocial').textContent=file?.name||''
+  $('sendStatus').textContent=''
+  $('sendMedia').hidden=true
+  try{if(file&&navigator.share&&navigator.canShare?.({files:[file]}))$('sendMedia').hidden=false}catch{}
   if(file){save.href=url;save.download=file.name}
   else save.removeAttribute('href')
   for(const id of channels)$('copy'+key(id)).hidden=!drafts[id]?.trim()

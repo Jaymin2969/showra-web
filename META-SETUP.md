@@ -1,5 +1,9 @@
 # Publish Showra videos on Instagram and Facebook
 
+## Post from your own account
+
+Open [Showra sharing](https://jaymin2969.github.io/showra-web/publish.html#social). Use **Open Instagram** or **Open Facebook** to sign in on the service itself. Return to Showra, copy your edited caption and tap **Share file** on supported devices. Choose the app, verify the active profile, paste the caption and confirm there. If your device has no compatible share target, download the file and attach it manually. Showra does not receive your password or access to your account through these links.
+
 ## Schedule now without a developer app
 
 1. In [Showra Publish](https://jaymin2969.github.io/showra-web/publish.html), choose the finished video, enter the product details and select Instagram or Facebook. Preview and edit the captions.

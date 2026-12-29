@@ -119,12 +119,16 @@ $('file').onchange=e=>{
  e.target.value=''
  if(file)choose(file)
 }
-$('share').onclick=async()=>{
+$('share').onclick=()=>shareFile($('notice'))
+$('sendMedia').onclick=()=>shareFile($('sendStatus'))
+async function shareFile(status){
  if(!asset||!ready)return
  try{
-  await navigator.share({files:[asset]})
-  $('notice').textContent='Share sheet opened. Check the destination app to confirm.'
- }catch(e){$('notice').textContent=e.name==='AbortError'?'Sharing canceled. Your draft is still here.':'Could not share. Download the original and attach it in the app.'}
+  const file=asset
+  await navigator.share({files:[file]})
+  if(file!==asset)return
+  status.textContent='Share sheet opened. Check the destination app to confirm.'
+ }catch(e){status.textContent=e.name==='AbortError'?'Sharing canceled. Your draft is still here.':'Could not share. Download the original and attach it in the app.'}
 }
 $('example').onclick=async()=>{
  if((asset||facts().name||drafts.size)&&!confirm('Replace this project with the sample?'))return

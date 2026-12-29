@@ -42,3 +42,15 @@
  #postReview .cta{width:100%}
  #social .line{gap:0 16px}
 }
+.account-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.account-links a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1px solid var(--pine);border-radius:26px;color:var(--pine);font-weight:600;font-size:15px}
+.account-links a:hover{background:var(--foam)}
+.manual{margin-bottom:30px}
+.manual li>a,.manual li .text{text-decoration:underline;text-underline-offset:4px;color:var(--pine)}
+#selectedSocial,#sendStatus{display:block;overflow-wrap:anywhere}
+#social .cta.small{padding:8px 16px;text-align:center}
+#social .manual .line{margin:6px 0;flex-wrap:wrap}
+#social .manual button{min-height:44px}
+#social #open-suite{margin:6px 0}
+@media(max-width:460px){.account-links a{flex:1 0 100%}}
+#social #sendMedia{color:white;text-decoration:none}
