@@ -19,17 +19,31 @@ function clearMovie(){
  $('aside').classList.remove('complete')
  message('')
 }
+function updatePreview(){
+ const {product,portrait}=photos
+ let caption='Example layout'
+ if(product && portrait){
+  if(product.sample && portrait.sample)caption='Example photos ready'
+  else if(product.sample)caption='Using example product'
+  else if(portrait.sample)caption='Using example portrait'
+  else caption='Both photos ready'
+ }else if(product)caption='Add a model photo'
+ else if(portrait)caption='Add a product photo'
+ $('#tag').textContent=caption
+ // Once a user adds a photo, leave the other slot empty until chosen.
+ for(const k in defaults)preview(k).classList.toggle('vacant',!!(product||portrait)&&!photos[k])
+}
 function remove(k){
  if(photos[k])URL.revokeObjectURL(photos[k].url)
  delete photos[k]
  preview(k).src=defaults[k]
  const label=$('#'+k).parentElement,img=label.querySelector('img')
  img.hidden=true;img.removeAttribute('src')
- label.querySelector('small').textContent=k==='portrait'?'＋ Choose portrait':'＋ Choose image'
+ label.querySelector('small').textContent=k==='portrait'?'Choose portrait':'Choose image'
  preview(k).alt=k==='portrait'?'Example portrait':'Example product'
- $('#tag').textContent='Example layout'
+ updatePreview()
 }
-async function choose(k,file){
+async function choose(k,file,sample=false){
  const id=++generation[k]
  clearMovie()
  remove(k)
@@ -42,13 +56,13 @@ async function choose(k,file){
   try{await img.decode()}catch{URL.revokeObjectURL(url);throw Error('Cannot read this image. Try a JPG.')}
   if(id!==generation[k]){URL.revokeObjectURL(url);return}
   if(Math.min(img.width,img.height)<128){URL.revokeObjectURL(url);throw Error('Use a larger image, at least 128 pixels on both sides.')}
-  photos[k]={img,url}
+  photos[k]={img,url,sample}
   const label=$('#'+k).parentElement,thumb=label.querySelector('img')
   thumb.src=preview(k).src=url
   preview(k).alt=k==='portrait'?'Your chosen portrait':'Your product photo'
   thumb.hidden=false
   label.querySelector('small').textContent='Replace'
-  $('#tag').textContent=photos.product&&photos.portrait?'Your photos':'Layout preview'
+  updatePreview()
  }catch(e){message(e.message,true)}
 }
 for(const k in defaults)$('#'+k).onchange=e=>{
@@ -66,7 +80,7 @@ $('#sample').onclick=async()=>{
   for(const k of Object.keys(defaults)){
    const r=await fetch(defaults[k])
    if(!r.ok)throw Error()
-   await choose(k,await r.blob())
+   await choose(k,await r.blob(),true)
   }
   $('#script').value='Take a closer look at these black headphones.'
   $('#script').oninput()

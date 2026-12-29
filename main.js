@@ -63,3 +63,63 @@ menu.onclick=()=>toggle(!$('#nav').classList.contains('open'))
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open')){toggle(false);menu.focus()}})
 select(0)
+
+// Enhance the static layout only when the visitor allows motion.
+const motion=matchMedia('(prefers-reduced-motion:no-preference)')
+const pointer=matchMedia('(hover:hover) and (pointer:fine)')
+function resetTilt(){
+ for(const prop of ['--tilt-x','--tilt-y','--shift-x','--shift-y'])stack.style.removeProperty(prop)
+}
+stack.addEventListener('pointermove',e=>{
+ if(!motion.matches||!pointer.matches||e.pointerType==='touch')return
+ const rect=stack.getBoundingClientRect()
+ const x=(e.clientX-rect.left)/rect.width-.5
+ const y=(e.clientY-rect.top)/rect.height-.5
+ stack.style.setProperty('--tilt-x',-6*y+'deg')
+ stack.style.setProperty('--tilt-y',8*x+'deg')
+ stack.style.setProperty('--shift-x',-16*x+'px')
+ stack.style.setProperty('--shift-y',-12*y+'px')
+})
+for(const event of ['pointerleave','pointercancel','focusin'])stack.addEventListener(event,resetTilt)
+pointer.addEventListener('change',resetTilt)
+window.addEventListener('blur',resetTilt)
+
+if('IntersectionObserver' in window && Element.prototype.animate){
+ const headings=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting)continue
+   headings.unobserve(target)
+   if(!motion.matches)continue
+   Array.from(target.children).filter(el=>el.tagName!=='BR').forEach((word,i)=>{
+    word.animate([{opacity:.32,transform:'translateY(.25em)'},{opacity:1,transform:'none'}],
+     {duration:550,delay:i*68,easing:'cubic-bezier(.18,.7,.23,1)',fill:'backwards',id:'headline-in'})
+   })
+  }
+ })
+ document.querySelectorAll('h1,h2').forEach(h=>headings.observe(h))
+}
+const art=[...document.querySelectorAll('.art')]
+let frame
+function updateArt(){
+ frame=0
+ const offsets=art.map((box,i)=>{
+  const {height,top}=box.getBoundingClientRect()
+  const progress=1-2*(top+height)/(innerHeight+height)
+  return Math.min(1,Math.max(-1,progress))*[3,-2,3.5][i]
+ })
+ art.forEach((box,i)=>box.style.setProperty('--offset',offsets[i]+'%'))
+}
+function queueArt(){
+ if(!frame&&motion.matches)frame=requestAnimationFrame(updateArt)
+}
+window.addEventListener('scroll',queueArt,{passive:true})
+window.addEventListener('resize',queueArt)
+motion.addEventListener('change',()=>{
+ resetTilt()
+ if(motion.matches)return queueArt()
+ cancelAnimationFrame(frame)
+ frame=0
+ art.forEach(box=>box.style.removeProperty('--offset'))
+ document.getAnimations().filter(a=>a.id==='headline-in').forEach(a=>a.cancel())
+})
+queueArt()

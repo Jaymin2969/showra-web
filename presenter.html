@@ -8,16 +8,16 @@
 <header class="wrap"><a href="./"><img src="showra.svg" alt="Showra home" width="143" height="35"></a><a href="studio.html#photos" class="plain">Photo editor ↗</a></header>
 <main class="maker">
 <div class="lead">
-<div class="label">Browser studio &nbsp; / &nbsp; Beta</div>
+<div class="label">Showra studio &nbsp; / &nbsp; Beta</div>
 <h1>AI <em>presenter</em></h1>
-<p>Make a talking portrait with your original product photo in the same video. Only the face moves. Hands and product use aren’t generated.</p>
+<p>Give your portrait a voice and show the original product below it. Only the face moves.</p>
 </div>
 <aside aria-label="Video layout">
 <div class="screen">
-<div id="mock"><img id="facePreview" src="media/presenter.jpg" alt="Example presenter"><img id="itemPreview" src="media/headphones.jpg" alt="Example product"><span id="tag">Example layout</span></div>
+<div id="mock"><img id="facePreview" src="media/presenter.jpg" alt="Example presenter"><img id="itemPreview" src="media/headphones.jpg" alt="Example product"></div>
 <video hidden playsinline controls aria-label="Your generated video"></video>
 </div>
-<p class="format">Vertical MP4 · 9:16<br>Portrait above the full product photo</p>
+<div class="format"><span class="label">Video preview</span><strong id="tag" role="status">Example layout</strong><span>9:16 · Vertical MP4</span></div>
 <div id="ready" hidden><a download="Showra-presenter.mp4" class="cta" id="save">Save MP4 ↓</a><p>Check speech and facial details before sharing. Disclose the AI presenter.</p></div>
 </aside>
 <div class="inputs">
@@ -25,13 +25,14 @@
 <form>
 <fieldset disabled>
 <div class="row"><b>01 &nbsp; Your photos</b><button id="sample" type="button">Use example</button></div>
+<p class="spec" id="limits">JPG, PNG or WebP · Up to 20 MB per photo</p>
 <div class="files">
-<label><img hidden alt=""><span>Product photo</span><small>＋ Choose image</small><input type="file" id="product" accept="image/jpeg,image/png,image/webp"></label>
-<label><img hidden alt=""><span>Model photo</span><small>＋ Choose portrait</small><input type="file" id="portrait" accept="image/jpeg,image/png,image/webp"></label>
+<label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><img hidden alt=""><span>Product photo</span><small>Choose image</small><input type="file" id="product" aria-describedby="limits" accept="image/jpeg,image/png,image/webp"></label>
+<label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><img hidden alt=""><span>Model photo</span><small>Choose portrait</small><input type="file" id="portrait" aria-describedby="limits" accept="image/jpeg,image/png,image/webp"></label>
 </div>
-<p class="tip">Use a clear, front-facing adult portrait with a relaxed mouth. JPG, PNG or WebP.</p>
-<div class="row"><label for="script"><b>02 &nbsp; English script</b></label><small id="count">0 / 80</small></div>
-<textarea required maxlength="80" id="script" rows="3" placeholder="Take a closer look at these black headphones."></textarea>
+<p class="tip">Use a clear, front-facing adult portrait with a relaxed mouth.</p>
+<div class="row"><label for="script"><b>02 &nbsp; English script</b></label><small id="duration">8s max · <span id="count">0 / 80</span></small></div>
+<textarea required maxlength="80" id="script" aria-describedby="duration" rows="3" placeholder="Take a closer look at these black headphones."></textarea>
 <label class="permission"><input type="checkbox" id="permission" required> I have permission to use both photos and animate this person saying these words.</label>
 <button class="cta" id="generate" type="submit">Generate video <span aria-hidden="true">→</span></button>
 </fieldset>

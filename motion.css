@@ -1,0 +1,28 @@
+/* The warm highlight echoes the spark in Showra’s mark. */
+#headline { --spark:#ffad75; margin-bottom:clamp(24px,2.8vw,40px) }
+#headline span, #headline em, h2 > * { display:inline-block }
+#headline em { position:relative }
+#headline em svg {
+  position:absolute; left:0; bottom:-.13em; width:101%; height:.195em;
+  pointer-events:none; overflow:visible; stroke:var(--spark); stroke-width:5;
+  stroke-linejoin:round;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #headline em path { stroke-dasharray:1; animation:ink .73s .35s cubic-bezier(.36,0,.2,1) backwards }
+  @keyframes ink { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+  .tools h3 svg, .cta svg { transition:translate .22s ease }
+  .tools a:is(:hover,:focus-visible) h3 svg, .cta.small:is(:hover,:focus-visible) svg { translate:2px -2px }
+  .cta:not(.small):is(:hover,:focus-visible) svg { translate:4px 0 }
+  .art img { transform:translateY(var(--offset,0%)) scale(1.085) }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .stack {
+    transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+    transition:transform .35s ease-out;
+  }
+  /* Translate the back cards independently, leaving the active film and controls aligned. */
+  .stack .poster {
+    transition:transform .65s cubic-bezier(.2,.78,.23,1),filter .5s,translate .35s ease-out;
+  }
+  .stack :is(.left,.right) { translate:var(--shift-x,0px) var(--shift-y,0px) }
+}
