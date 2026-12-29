@@ -62,7 +62,7 @@ $('#script').oninput=()=>{
 $('#sample').onclick=async()=>{
  fields.disabled=true
  try{
-  form.reset()
+  HTMLFormElement.prototype.reset.call(form)
   for(const k of Object.keys(defaults)){
    const r=await fetch(defaults[k])
    if(!r.ok)throw Error()
@@ -151,7 +151,7 @@ async function startEngine(){
  engine=runtime
  return engine
 }
-$('#stop').onclick=()=>{form.reset();location.replace(new URL('presenter.html',location.href))}
+$('#stop').onclick=()=>{HTMLFormElement.prototype.reset.call(form);location.replace(new URL('presenter.html',location.href))}
 form.onsubmit=async e=>{
  e.preventDefault()
  if(!supported||busy)return

@@ -8,7 +8,7 @@
 //
 // Requires the global `ort` (onnxruntime-web, loaded by the page) and a browser with WebCodecs and WebAssembly.
 
-import {FaceLandmarker, FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+import {FaceLandmarker, FilesetResolver} from "./vision.js";
 import {loadPyodide} from "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/pyodide.mjs";
 import {ArrayBufferTarget, Muxer} from "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm";
 
