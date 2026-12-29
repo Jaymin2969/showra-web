@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.facebook.com; media-src blob:; connect-src 'self' https://graph.facebook.com https://rupload.facebook.com https://www.facebook.com https://connect.facebook.net; script-src 'self' https://connect.facebook.net; frame-src https://www.facebook.com https://staticxx.facebook.com; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Showra Publish · Prepare your product posts</title>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css"><link rel="stylesheet" href="social.css">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="publish.css"><link rel="stylesheet" href="template.css"><link rel="stylesheet" href="social.css">
 <script type="module" src="publish.js"></script></head>
 <body>
 <header class="wrap"><a href="./"><img src="showra.svg" width="140" alt="Showra home"></a><a href="./#tools">← Studio tools</a></header>
@@ -117,6 +117,28 @@
 
 </div>
 </section>
+<dialog id="templateDialog" aria-labelledby="templateTitle">
+<div class="row"><span class="kicker" id="templateMarket"></span><button type="button" class="text" id="templateClose">Close</button></div>
+<h2 id="templateTitle">Fill my seller template</h2>
+<p>Start with the seller portal’s template. Showra works on your device and saves a new copy. Existing rows stay intact.</p>
+<label>Choose a template<input id="templateFile" type="file" autofocus accept=".csv,.tsv,.txt,.xlsx" aria-describedby="formatHint"></label>
+<small id="formatHint">UTF-8 CSV or TSV up to 5 MB, or an XLSX workbook. Macro-enabled files are unsupported.</small>
+<p role="status" id="templateStatus"></p>
+<div id="templateFields" hidden>
+<label hidden id="sheetField">Worksheet<select id="templateSheet"></select></label>
+<label>Header row<select id="headerRow"></select></label>
+<label hidden id="targetField">Empty row for this product<input type="number" id="targetRow" min="1" max="1048576" step="1"></label>
+<h3>Match columns</h3>
+<p>Check the matches. Choose Skip to leave a field blank.</p>
+<div id="mapping"></div>
+<h3>Preview new row</h3>
+<dl id="templatePreview"></dl>
+<p id="templateWarning" role="status"></p>
+<p>Check all required fields and any existing formulas before submitting the file in your seller account.</p>
+<button type="button" class="cta" id="templateDownload">Download filled copy ↓</button>
+<p id="templateResult" role="status"></p>
+</div>
+</dialog>
 <dialog id="postReview" aria-labelledby="confirmTitle">
 <h2 id="confirmTitle">Review your post</h2>
 <p id="finalFile"></p>

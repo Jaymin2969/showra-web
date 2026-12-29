@@ -1,3 +1,4 @@
+import {sellerTemplates} from './template.js'
 import {socialTools} from './social.js'
 import {zip} from './kit.js'
 const $=id=>document.getElementById(id)
@@ -71,7 +72,9 @@ const social=socialTools(()=>({
   [...$('drafts').children].filter(card=>['instagram','facebook'].includes(card.dataset.channel))
    .map(card=>[card.dataset.channel,card.querySelector('textarea').value]))
 }))
+const templates=sellerTemplates(save,cell)
 function invalidate(){
+ templates.close()
  rev++
  $('changes').textContent=$('results').hidden?'':'Preview again to update the kit. Your edited text is preserved.'
  $('results').hidden=true
@@ -164,7 +167,7 @@ $('example').onclick=async()=>{
   $('notice').textContent='Sample only. Replace these details before sharing.'
  }catch{$('notice').textContent='Sample unavailable. Choose a file from your device.'}
 }
-$('setup').onreset=()=>{queueMicrotask(marketStatus);sample=false;invalidate();clearMedia();drafts.clear();$('drafts').replaceChildren();$('changes').textContent='';$('when').value='';$('schedule').hidden=true}
+$('setup').onreset=()=>{queueMicrotask(marketStatus);templates.clear();sample=false;invalidate();clearMedia();drafts.clear();$('drafts').replaceChildren();$('changes').textContent='';$('when').value='';$('schedule').hidden=true}
 function selected(){return [...$('channels').querySelectorAll(':checked')].map(el=>el.value)}
 function render(){
  const f=facts()
@@ -194,7 +197,7 @@ function render(){
   }
   if(markets[id]){
    const [url,portal]=markets[id]
-   const notice=node('p','Preparation worksheet only. Copy the reviewed fields into your own seller account.')
+   const notice=node('p','CSV for preparation only. Direct publishing is unavailable. Sign in and submit your listing on '+portal+'.')
    notice.id=id+'-warning'
    const actions=node('div'),csv=node('button','Download worksheet CSV ↓'),link=node('a','Open '+portal+' ↗')
    actions.className='market-actions'
@@ -209,7 +212,15 @@ function render(){
    link.href=url
    link.target='_blank'
    link.rel='noopener noreferrer'
-   actions.append(csv,link)
+   const fill=node('button','Fill my seller template')
+   fill.dataset.template=id
+   fill.setAttribute('aria-haspopup','dialog')
+   fill.onclick=()=>templates.open(id,channels[id][0],()=>{
+    if($('results').hidden||!card.isConnected)throw Error('Preview your drafts again before filling this file.')
+    const [title,description]=card.querySelectorAll('textarea')
+    return {...facts(),title:title.value,description:description.value}
+   })
+   actions.append(fill,csv,link)
    card.append(notice,actions)
   }
   root.append(card)
