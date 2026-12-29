@@ -6,10 +6,17 @@ const channels={
  facebook:['Facebook Page','Choose your Page before posting.'],
  ads:['Meta Ads','Three creative directions. Review these in Ads Manager before setting any budget.'],
  marketplace:['Facebook Marketplace','Use these details when creating your listing. Check the item condition and location.'],
- amazon:['Amazon','Editable listing worksheet. Match the category and required fields in Seller Central.'],
+ flipkart:['Flipkart','Review the category, product identifiers and stock in your Flipkart seller account.'],
+ amazon:['Amazon India','Editable listing worksheet. Match the category and required fields in Seller Central.'],
  meesho:['Meesho','Editable catalogue worksheet. Check variants and taxes in your supplier panel.'],
  whatsapp:['WhatsApp','Copy the message, then choose a chat from the share sheet.']
 }
+const markets={
+ flipkart:['https://seller.flipkart.com/','Flipkart Seller Hub'],
+ amazon:['https://sellercentral.amazon.in/','Amazon Seller Central'],
+ meesho:['https://supplier.meesho.com/','Meesho Supplier Panel']
+}
+const extraFields=['brand','category','variant','stock']
 const labels={
  en:['Take a closer look','Product details','Price','Was','Message us for details','See it in action','Ask about availability','Save','A closer look at'],
  hi:['करीब से देखें','उत्पाद की जानकारी','कीमत','पहले','जानकारी के लिए मैसेज करें','इस्तेमाल करके देखें','उपलब्धता पूछें','बचत','देखिए'],
@@ -24,9 +31,19 @@ for(const [id,[title]] of Object.entries(channels)){
  box.type='checkbox';box.value=id;box.defaultChecked=['instagram','facebook'].includes(id)
  label.append(box,title);$('channels').append(label)
 }
+function marketStatus(){
+ const all=Object.keys(markets).every(id=>selected().includes(id))
+ $('marketStatus').textContent=all?'All three marketplaces selected. Details below are optional.':'Optional details for your worksheets'
+}
+$('selectMarkets').onclick=()=>{
+ for(const box of $('channels').querySelectorAll('input'))if(markets[box.value])box.checked=true
+ invalidate()
+ marketStatus()
+}
+$('channels').addEventListener('input',marketStatus)
 function facts(){
  const price=$('price').value,was=$('was').value
- return {name:$('name').value.trim(),price,was,feature:$('feature').value.trim(),sku:$('sku').value.trim(),language:$('lang').value}
+ return {...Object.fromEntries(extraFields.map(id=>[id,$(id).value.trim()])),name:$('name').value.trim(),price,was,feature:$('feature').value.trim(),sku:$('sku').value.trim(),language:$('lang').value}
 }
 const rupees=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
 function create(id,f){
@@ -44,7 +61,8 @@ function create(id,f){
  if(id==='instagram')return [['Caption',join(post(f.name,f.feature),msg,tag?'\n#'+tag:'')]]
  if(id==='facebook')return [['Page post',join(post(look+' · '+f.name,f.feature),ask)]]
  if(id==='whatsapp')return [['Message',join(post(f.name,f.feature),msg)]]
- return [['Listing title',f.name],['Description',post(f.feature?details+'\n'+f.feature:f.name)]]
+ const title=join(f.brand,f.name,f.variant).replaceAll('\n',' ')
+ return [['Listing title',title],['Description',join(details,f.feature||f.name,f.variant)]]
 }
 // Only expose drafts that have been previewed against the current project.
 const social=socialTools(()=>({
@@ -82,7 +100,7 @@ function clearMedia(){
 function choose(file){
  if(sample){
   sample=false;drafts.clear()
-  for(const key of ['name','price','feature','was','sku'])$(key).value=''
+  for(const key of ['name','price','feature','was','sku',...extraFields])$(key).value=''
   $('drafts').replaceChildren()
  }
  invalidate();clearMedia()
@@ -146,7 +164,7 @@ $('example').onclick=async()=>{
   $('notice').textContent='Sample only. Replace these details before sharing.'
  }catch{$('notice').textContent='Sample unavailable. Choose a file from your device.'}
 }
-$('setup').onreset=()=>{sample=false;invalidate();clearMedia();drafts.clear();$('drafts').replaceChildren();$('changes').textContent='';$('when').value='';$('schedule').hidden=true}
+$('setup').onreset=()=>{queueMicrotask(marketStatus);sample=false;invalidate();clearMedia();drafts.clear();$('drafts').replaceChildren();$('changes').textContent='';$('when').value='';$('schedule').hidden=true}
 function selected(){return [...$('channels').querySelectorAll(':checked')].map(el=>el.value)}
 function render(){
  const f=facts()
@@ -174,9 +192,30 @@ function render(){
    row.append(copy,revert)
    card.append(title,row)
   }
+  if(markets[id]){
+   const [url,portal]=markets[id]
+   const notice=node('p','Preparation worksheet only. Copy the reviewed fields into your own seller account.')
+   notice.id=id+'-warning'
+   const actions=node('div'),csv=node('button','Download worksheet CSV ↓'),link=node('a','Open '+portal+' ↗')
+   actions.className='market-actions'
+   csv.dataset.worksheet=id
+   csv.setAttribute('aria-describedby',notice.id)
+   csv.setAttribute('aria-label','Download worksheet CSV for '+channels[id][0])
+   csv.onclick=()=>{
+    if($('results').hidden)return
+    save(new Blob([worksheet(card,f)],{type:'text/csv;charset=utf-8'}),id+'.csv')
+   }
+   link.dataset.portal=id
+   link.href=url
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   actions.append(csv,link)
+   card.append(notice,actions)
+  }
   root.append(card)
  }
  $('changes').textContent=''
+ $('sheetNotice').hidden=!selected().some(id=>markets[id]||id==='marketplace')
  $('results').hidden=false
  social.changed()
  $('review').focus({preventScroll:true});$('review').scrollIntoView({block:'start'})
@@ -197,8 +236,16 @@ function save(blob,name){
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function cell(s){
- const value=String(s)
+ const value=String(s).replaceAll('\0','')
  return '"'+(/^[\s]*[=+@-]/.test(value)?"'":'')+value.replaceAll('"','""')+'"'
+}
+function worksheet(card,f){
+ const [title,description]=card.querySelectorAll('textarea')
+ const rows=[
+  ['SKU','Title','Description','Price INR','Original INR','Language','Brand','Category','Variant','Stock'],
+  [f.sku,title.value,description.value,f.price,f.was,f.language,...extraFields.map(id=>f[id])]
+ ]
+ return '\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')
 }
 $('cover').oninput=()=>rev++
 async function covers(files){
@@ -231,10 +278,7 @@ $('kit').onclick=async()=>{
   const entries=[...card.querySelectorAll('textarea')].map(t=>[t.parentNode.firstChild.nodeValue,t.value])
   exact[id]=Object.fromEntries(entries)
   files.push([id+'.txt',entries.map(([k,v])=>k+'\n'+v).join('\n\n')])
-  if(['amazon','meesho','marketplace'].includes(id)){
-   const rows=[['SKU','Title','Description','Price INR','Original INR','Language'],[f.sku,entries[0][1],entries[1][1],f.price,f.was,f.language]]
-   files.push([id+'.csv','\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')])
-  }
+  if(markets[id]||id==='marketplace')files.push([id+'.csv',worksheet(card,f)])
  }
  files.push(['review.json',JSON.stringify({product:f,drafts:exact},null,2)])
  files.push(['README.txt','Review every claim and price before posting. CSVs are editable worksheets, not official upload templates. Copy the fields into your seller panel. Your original media is included once, unchanged, if selected. No account has been contacted.'])

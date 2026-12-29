@@ -10,7 +10,7 @@
 <main class="wrap">
 <div class="kicker">Seller studio</div><h1>Showra <em>Publish</em></h1>
 <p class="lead">Prepare posts and listings on your device. You choose where to share the finished files.</p>
-<a class="social-jump" href="#social">Instagram &amp; Facebook sharing ↓</a>
+<div class="publish-jumps"><a class="social-jump" href="#marketplaces">Marketplace listings ↓</a><a class="social-jump" href="#social">Instagram &amp; Facebook sharing ↓</a></div>
 <div class="workspace">
 <aside>
 <div class="mat">
@@ -36,6 +36,14 @@
 <div class="pair"><label>Language<select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label>
 <label>SKU <input type="text" id="sku" maxlength="80" placeholder="Optional"></label></div>
 <small>We use templates in your chosen language. Enter product details in that language.</small>
+<section id="marketplaces" aria-labelledby="marketsTitle">
+<h3 id="marketsTitle">Marketplace listings</h3>
+<p>Prepare one listing for Flipkart, Amazon India and Meesho. Review each draft, then sign in to your own seller account to complete the listing.</p>
+<button id="selectMarkets" type="button" class="cta">Select all three marketplaces</button>
+<small id="marketStatus" role="status">Optional details for your worksheets</small>
+<div class="pair"><label>Brand<input id="brand" maxlength="90" placeholder="Brand name"></label><label>Category<input id="category" maxlength="120" placeholder="e.g. Audio"></label></div>
+<div class="pair"><label>Variant<input id="variant" maxlength="100" placeholder="Colour or size"></label><label>Stock (units)<input id="stock" type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="Quantity"></label></div>
+</section>
 <fieldset><legend>Where will you share?</legend><div id="channels"></div></fieldset>
 <p id="changes" role="status"></p>
 <button id="build" class="cta">Preview drafts <span aria-hidden="true">↓</span></button>
@@ -45,6 +53,7 @@
 <div class="kicker">Review before sharing</div>
 <h2 tabindex="-1" id="review">Your drafts</h2>
 <p>Check product claims and prices. Only selected drafts in the current language go into the ZIP. Edits stay in this tab until you share or upload.</p>
+<p id="sheetNotice" hidden>CSVs are preparation worksheets only. Check each seller portal’s current category template and required fields before uploading. Showra never signs in or submits listings for you.</p>
 <div id="drafts"></div>
 <div class="actions"><button class="cta" id="kit">Download kit ↓</button><button class="text" id="remind">Set a reminder</button></div>
 <div id="schedule" hidden><label>Review time on this device<input type="datetime-local" id="when"></label><button id="calendar">Save calendar reminder ↓</button><p>Import the file into your calendar. This won't publish anything.</p></div>
